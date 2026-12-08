@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -173,36 +174,50 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
 
   return (
     <>
-      <main className="min-h-screen bg-gray-50 px-4 pb-28 pt-6 sm:pt-10">
+      <main className="min-h-screen bg-usted-cream px-4 pb-28 pt-5 sm:pt-8">
         <div className="mx-auto max-w-3xl space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="rounded-xl bg-white px-2 py-1 shadow-sm">
+              <Image
+                src="/usted-logo.png"
+                alt="USTED Learning Hub"
+                width={170}
+                height={67}
+                className="h-11 w-auto"
+              />
+            </div>
+            <span className="rounded-full bg-white px-3 py-2 text-xs font-bold uppercase tracking-wide text-usted-burgundy shadow-sm">
+              Student space
+            </span>
+          </div>
           <header>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="text-3xl font-bold tracking-tight text-usted-charcoal sm:text-4xl">
               Hi {firstName} 👋
             </h1>
-            <p className="mt-2 text-gray-600">
+            <p className="mt-2 text-gray-700">
               Keep learning, growing, and collecting badges.
             </p>
           </header>
 
           <section
             aria-label="Your level and XP"
-            className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6"
+            className="rounded-3xl border border-usted-burgundy/10 bg-white p-5 shadow-sm sm:p-6"
           >
             <div className="flex items-center gap-4">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-3xl font-extrabold text-indigo-800">
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-usted-burgundy text-3xl font-extrabold text-usted-gold">
                 {level.level}
               </span>
               <div>
-                <p className="text-sm font-medium text-indigo-700">
+                <p className="text-sm font-bold uppercase tracking-wide text-usted-burgundy">
                   Level {level.level}
                 </p>
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-xl font-bold text-usted-charcoal">
                   {levelTitle(level.level)}
                 </h2>
               </div>
             </div>
             <div className="mt-5">
-              <div className="mb-2 flex items-center justify-between gap-3 text-sm text-gray-700">
+              <div className="mb-2 flex items-center justify-between gap-3 text-sm font-medium text-gray-700">
                 <span>{stats.total_xp} total XP</span>
                 <span>{level.percent}%</span>
               </div>
@@ -212,10 +227,10 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={level.percent}
-                className="h-3 overflow-hidden rounded-full bg-indigo-100"
+                className="h-3 overflow-hidden rounded-full bg-usted-burgundy/10"
               >
                 <div
-                  className="h-full rounded-full bg-indigo-600"
+                  className="h-full rounded-full bg-usted-burgundy"
                   style={{ width: `${level.percent}%` }}
                 />
               </div>
@@ -227,12 +242,12 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
 
           <section
             aria-label="Your streak"
-            className="rounded-2xl border border-orange-100 bg-orange-50 p-5 sm:p-6"
+            className="rounded-3xl border border-amber-200 bg-amber-50 p-5 sm:p-6"
           >
-            <h2 className="text-xl font-bold text-orange-950">
+            <h2 className="text-xl font-bold text-usted-burgundy-deep">
               🔥 {streak}-day streak
             </h2>
-            <p className="mt-2 text-orange-900">
+            <p className="mt-2 text-usted-charcoal">
               {isDoneToday
                 ? "Done for today ✅"
                 : streak > 0
@@ -243,25 +258,28 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
 
           <section
             aria-label="Continue your learning"
-            className="rounded-2xl bg-blue-900 p-5 text-white shadow-sm sm:p-6"
+            className="rounded-3xl bg-gradient-to-br from-usted-burgundy-deep to-usted-burgundy p-5 text-white shadow-lg sm:p-6"
           >
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-usted-gold">
+              Your next step
+            </p>
             <Link
               href={
                 courseToContinue
                   ? `/courses/${courseToContinue.id}/lessons/${courseToContinue.nextLesson?.id}`
                   : "/courses"
               }
-              className="flex min-h-14 items-center justify-center rounded-xl bg-white px-5 py-4 text-center text-lg font-bold text-blue-900 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="flex min-h-14 items-center justify-center rounded-xl bg-usted-gold px-5 py-4 text-center text-lg font-bold text-usted-charcoal motion-safe:transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {continueLabel}
             </Link>
             {courseToContinue?.nextLesson ? (
-              <p className="mt-3 text-center text-sm text-blue-100">
+              <p className="mt-3 text-center text-sm text-white/90">
                 Up next: {courseToContinue.nextLesson.title} ·{" "}
                 {courseToContinue.title}
               </p>
             ) : (
-              <p className="mt-3 text-center text-sm text-blue-100">
+              <p className="mt-3 text-center text-sm text-white/90">
                 {enrollments.length === 0
                   ? "Choose a course and start earning XP."
                   : "You finished every course. Keep exploring!"}
@@ -272,12 +290,12 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
           <section aria-labelledby="my-courses-heading">
             <h2
               id="my-courses-heading"
-              className="mb-3 text-xl font-bold text-gray-900"
+              className="mb-3 text-xl font-bold text-usted-charcoal"
             >
               My courses
             </h2>
             {courseProgress.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-gray-300 bg-white p-5 text-gray-600">
+              <p className="rounded-2xl border border-dashed border-usted-burgundy/25 bg-white p-5 text-gray-700">
                 Your enrolled courses will appear here.
               </p>
             ) : (
@@ -286,7 +304,7 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
                   <li key={course.id}>
                     <Link
                       href={`/courses/${course.id}`}
-                      className="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                      className="block rounded-2xl border border-gray-200 bg-white p-4 shadow-sm motion-safe:transition-colors hover:border-usted-burgundy/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="font-semibold text-gray-900">
@@ -305,7 +323,7 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
                         className="mt-3 h-2.5 overflow-hidden rounded-full bg-gray-200"
                       >
                         <div
-                          className="h-full rounded-full bg-green-600"
+                          className="h-full rounded-full bg-usted-burgundy"
                           style={{ width: `${course.percent}%` }}
                         />
                       </div>
@@ -322,12 +340,12 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
           <section aria-labelledby="badges-heading">
             <h2
               id="badges-heading"
-              className="mb-3 text-xl font-bold text-gray-900"
+              className="mb-3 text-xl font-bold text-usted-charcoal"
             >
               Badges
             </h2>
             {badges.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-gray-300 bg-white p-5 text-gray-600">
+              <p className="rounded-2xl border border-dashed border-usted-burgundy/25 bg-white p-5 text-gray-700">
                 New badges are coming soon.
               </p>
             ) : (
@@ -335,9 +353,9 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
                 {badges.map((badge) => (
                   <li
                     key={badge.code}
-                    className={`rounded-xl border p-4 ${
+                    className={`rounded-2xl border p-4 ${
                       badge.earned
-                        ? "border-amber-200 bg-amber-50 text-gray-900"
+                        ? "border-amber-300 bg-amber-50 text-gray-900"
                         : "border-gray-200 bg-gray-100 text-gray-500 grayscale"
                     }`}
                   >
@@ -355,7 +373,7 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
           <form action={logout} className="pt-2">
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
+              className="inline-flex min-h-11 items-center rounded-xl border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy"
             >
               Log out
             </button>
@@ -364,6 +382,192 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
       </main>
       <StudentNav active="home" />
     </>
+  );
+}
+
+type StaffDashboardProps = {
+  fullName: string;
+};
+
+async function AdminDashboard({ fullName }: StaffDashboardProps) {
+  const supabase = await createClient();
+  const [courses, students, lecturers, enrollments] = await Promise.all([
+    supabase.from("courses").select("id", { count: "exact", head: true }),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "student"),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "lecturer"),
+    supabase.from("enrollments").select("id", { count: "exact", head: true }),
+  ]);
+
+  if (
+    courses.error ||
+    students.error ||
+    lecturers.error ||
+    enrollments.error
+  ) {
+    throw new Error("Could not load the platform overview. Please try again.");
+  }
+
+  const firstName = fullName.trim().split(/\s+/)[0] || "there";
+  const metrics = [
+    { label: "Courses", value: courses.count ?? 0, icon: "📚" },
+    { label: "Students", value: students.count ?? 0, icon: "🎓" },
+    { label: "Lecturers", value: lecturers.count ?? 0, icon: "🧑‍🏫" },
+    { label: "Enrollments", value: enrollments.count ?? 0, icon: "📝" },
+  ];
+
+  return (
+    <main className="min-h-screen bg-usted-cream px-4 py-6 sm:py-10">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex items-center gap-4">
+            <Image
+              src="/usted-logo.png"
+              alt="USTED Learning Hub"
+              width={170}
+              height={67}
+              className="h-11 w-auto"
+            />
+            <div className="hidden border-l border-gray-200 pl-4 sm:block">
+              <p className="text-xs font-bold uppercase tracking-wider text-usted-burgundy">
+                Admin workspace
+              </p>
+              <p className="mt-1 text-sm text-gray-600">Platform overview</p>
+            </div>
+          </div>
+          <form action={logout}>
+            <button
+              type="submit"
+              className="min-h-11 rounded-xl border border-gray-300 px-4 py-2 font-semibold text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            >
+              Log out
+            </button>
+          </form>
+        </header>
+
+        <section className="rounded-3xl bg-gradient-to-br from-usted-burgundy-deep to-usted-burgundy p-6 text-white shadow-lg sm:p-8">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-usted-gold">
+            Admin overview
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+            Welcome, {firstName}
+          </h1>
+          <p className="mt-3 max-w-2xl text-white/90">
+            Here is a quick look at the learning community and course activity.
+          </p>
+        </section>
+
+        <section aria-label="Platform totals">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {metrics.map((metric) => (
+              <li
+                key={metric.label}
+                className="rounded-2xl border border-usted-burgundy/10 bg-white p-5 shadow-sm"
+              >
+                <span className="text-2xl" aria-hidden="true">
+                  {metric.icon}
+                </span>
+                <p className="mt-4 text-3xl font-bold tabular-nums text-usted-burgundy">
+                  {metric.value}
+                </p>
+                <h2 className="mt-1 text-sm font-medium text-gray-700">
+                  {metric.label}
+                </h2>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          aria-labelledby="admin-actions-heading"
+          className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+        >
+          <h2
+            id="admin-actions-heading"
+            className="text-xl font-bold text-usted-charcoal"
+          >
+            Quick actions
+          </h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Jump straight to the tools you use most.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/lecturer"
+              className="flex min-h-14 items-center justify-between rounded-xl bg-usted-burgundy px-5 py-4 font-bold text-white motion-safe:transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            >
+              Manage courses <span aria-hidden="true">→</span>
+            </Link>
+            <Link
+              href="/lecturer/courses/new"
+              className="flex min-h-14 items-center justify-between rounded-xl border border-usted-burgundy/20 bg-usted-cream px-5 py-4 font-bold text-usted-burgundy motion-safe:transition-colors hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            >
+              Create a course <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function LecturerWelcome({ fullName }: StaffDashboardProps) {
+  const firstName = fullName.trim().split(/\s+/)[0] || "there";
+
+  return (
+    <main className="min-h-screen bg-usted-cream px-4 py-6 sm:py-10">
+      <div className="mx-auto max-w-4xl">
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-4 shadow-sm sm:p-6">
+          <Image
+            src="/usted-logo.png"
+            alt="USTED Learning Hub"
+            width={170}
+            height={67}
+            className="h-11 w-auto"
+          />
+          <form action={logout}>
+            <button
+              type="submit"
+              className="min-h-11 rounded-xl border border-gray-300 px-4 py-2 font-semibold text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            >
+              Log out
+            </button>
+          </form>
+        </header>
+
+        <section className="rounded-3xl bg-gradient-to-br from-usted-burgundy-deep to-usted-burgundy p-6 text-white shadow-lg sm:p-10">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-usted-gold">
+            Lecturer workspace
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+            Welcome, {firstName}
+          </h1>
+          <p className="mt-3 max-w-2xl text-white/90">
+            Create and organize courses, update lessons, and help your
+            students keep moving forward.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/lecturer"
+              className="inline-flex min-h-14 items-center rounded-xl bg-usted-gold px-5 py-3 font-bold text-usted-charcoal motion-safe:transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Open teaching dashboard
+            </Link>
+            <Link
+              href="/lecturer/courses/new"
+              className="inline-flex min-h-14 items-center rounded-xl border border-white/40 px-5 py-3 font-bold text-white motion-safe:transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Create a course
+            </Link>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
 
@@ -391,53 +595,19 @@ async function DashboardContent() {
     profile.full_name || user.user_metadata.full_name || "there",
   );
   const role = String(profile.role);
-  const roleMessage =
-    role === "student"
-      ? "Keep learning and earning points as you progress."
-      : role === "lecturer"
-        ? "Manage your courses and support your students."
-        : role === "admin"
-          ? "Manage the learning platform and its users."
-          : "Explore your learning dashboard.";
-
   if (role === "student") {
     return <StudentHome userId={user.id} fullName={fullName} />;
   }
 
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
-      <section className="w-full max-w-xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Welcome, {fullName}
-          </h1>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-800">
-            Role: {role}
-          </span>
-        </div>
+  if (role === "admin") {
+    return <AdminDashboard fullName={fullName} />;
+  }
 
-        <p className="mt-4 text-gray-600">{roleMessage}</p>
+  if (role === "lecturer") {
+    return <LecturerWelcome fullName={fullName} />;
+  }
 
-        {(role === "lecturer" || role === "admin") && (
-          <Link
-            href="/lecturer"
-            className="mt-6 inline-flex rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
-          >
-            Manage my courses
-          </Link>
-        )}
-
-        <form action={logout} className="mt-6">
-          <button
-            type="submit"
-            className="rounded-md border border-gray-300 px-4 py-2 font-medium text-gray-700 hover:bg-gray-50"
-          >
-            Log out
-          </button>
-        </form>
-      </section>
-    </main>
-  );
+  return redirect("/login");
 }
 
 export default function DashboardPage() {

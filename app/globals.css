@@ -3,11 +3,21 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --usted-burgundy: #80003f;
+  --usted-burgundy-deep: #520029;
+  --usted-gold: #f2c51d;
+  --usted-cream: #fbf8f2;
+  --usted-charcoal: #302d31;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-usted-burgundy: var(--usted-burgundy);
+  --color-usted-burgundy-deep: var(--usted-burgundy-deep);
+  --color-usted-gold: var(--usted-gold);
+  --color-usted-cream: var(--usted-cream);
+  --color-usted-charcoal: var(--usted-charcoal);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
