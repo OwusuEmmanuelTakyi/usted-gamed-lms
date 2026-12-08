@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import LessonProgressForm from "@/app/courses/lesson-progress-form";
+import CompleteButton from "./complete-button";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import { getYouTubeVideoId, isHttpsUrl } from "@/src/lib/video";
+import StudentNav from "@/src/components/StudentNav";
 
 type LessonPageProps = {
   params: Promise<{ courseId: string; lessonId: string }>;
@@ -113,7 +114,7 @@ async function LessonContent({ params }: LessonPageProps) {
   const nextLesson = orderedLessons[lessonIndex + 1];
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:py-12">
+    <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
       <article className="mx-auto max-w-3xl">
         <Link
           href={`/courses/${courseId}`}
@@ -165,10 +166,15 @@ async function LessonContent({ params }: LessonPageProps) {
         </section>
 
         <div className="mt-6">
-          <LessonProgressForm
+          <CompleteButton
             courseId={courseId}
             lessonId={lessonId}
-            completed={Boolean(progress)}
+            alreadyCompleted={Boolean(progress)}
+            nextLessonHref={
+              nextLesson
+                ? `/courses/${courseId}/lessons/${nextLesson.id}`
+                : null
+            }
           />
         </div>
 
@@ -214,16 +220,19 @@ async function LessonContent({ params }: LessonPageProps) {
 
 export default function LessonPage({ params }: LessonPageProps) {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-gray-50 px-4 py-8 sm:py-12">
-          <p className="mx-auto max-w-3xl rounded-xl bg-white p-6 text-gray-600">
-            Loading lesson...
-          </p>
-        </main>
-      }
-    >
-      <LessonContent params={params} />
-    </Suspense>
+    <>
+      <Suspense
+        fallback={
+          <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+            <p className="mx-auto max-w-3xl rounded-xl bg-white p-6 text-gray-600">
+              Loading lesson...
+            </p>
+          </main>
+        }
+      >
+        <LessonContent params={params} />
+      </Suspense>
+      <StudentNav active="courses" />
+    </>
   );
 }

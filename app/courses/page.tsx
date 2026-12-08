@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/src/lib/auth";
+import StudentNav from "@/src/components/StudentNav";
 import { createClient } from "@/src/lib/supabase/server";
 
 async function CourseCatalog() {
@@ -79,7 +80,7 @@ async function CourseCatalog() {
         <li key={course.id}>
           <Link
             href={`/courses/${course.id}`}
-            className="flex min-h-full flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="flex min-h-full flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm motion-safe:transition hover:border-blue-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-lg font-semibold text-gray-900">
@@ -107,24 +108,27 @@ async function CourseCatalog() {
 
 export default function CoursesPage() {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10 sm:py-14">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Course catalog</h1>
-          <p className="mt-2 text-gray-600">
-            Find a course and start learning at your own pace.
-          </p>
-        </header>
-        <Suspense
-          fallback={
-            <p className="rounded-xl bg-white p-6 text-gray-600">
-              Loading courses...
+    <>
+      <main className="min-h-screen bg-gray-50 px-4 py-10 pb-28 sm:py-14 sm:pb-28">
+        <div className="mx-auto max-w-6xl">
+          <header className="mb-8">
+            <h1 className="text-3xl font-bold text-gray-900">Course catalog</h1>
+            <p className="mt-2 text-gray-600">
+              Find a course and start learning at your own pace.
             </p>
-          }
-        >
-          <CourseCatalog />
-        </Suspense>
-      </div>
-    </main>
+          </header>
+          <Suspense
+            fallback={
+              <p className="rounded-xl bg-white p-6 text-gray-600">
+                Loading courses...
+              </p>
+            }
+          >
+            <CourseCatalog />
+          </Suspense>
+        </div>
+      </main>
+      <StudentNav active="courses" />
+    </>
   );
 }

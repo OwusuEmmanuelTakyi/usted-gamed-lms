@@ -3,10 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
-import {
-  EnrollForm,
-  LeaveCourseControl,
-} from "../course-controls";
+import StudentNav from "@/src/components/StudentNav";
+import { EnrollForm } from "../course-controls";
 
 type CoursePageProps = {
   params: Promise<{ courseId: string }>;
@@ -153,7 +151,7 @@ async function CourseContent({ params }: CoursePageProps) {
                 className="h-3 overflow-hidden rounded-full bg-gray-200"
               >
                 <div
-                  className="h-full rounded-full bg-green-600 transition-all"
+                  className="h-full rounded-full bg-green-600 motion-safe:transition-all"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -172,7 +170,6 @@ async function CourseContent({ params }: CoursePageProps) {
                   : "You have completed every lesson!"}
               </p>
             )}
-            <LeaveCourseControl courseId={courseId} />
           </div>
         )}
       </header>
@@ -243,16 +240,19 @@ async function CourseContent({ params }: CoursePageProps) {
 
 export default function CoursePage({ params }: CoursePageProps) {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:py-12">
-      <Suspense
-        fallback={
-          <p className="mx-auto max-w-4xl rounded-xl bg-white p-6 text-gray-600">
-            Loading course...
-          </p>
-        }
-      >
-        <CourseContent params={params} />
-      </Suspense>
-    </main>
+    <>
+      <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+        <Suspense
+          fallback={
+            <p className="mx-auto max-w-4xl rounded-xl bg-white p-6 text-gray-600">
+              Loading course...
+            </p>
+          }
+        >
+          <CourseContent params={params} />
+        </Suspense>
+      </main>
+      <StudentNav active="courses" />
+    </>
   );
 }
