@@ -12,6 +12,8 @@ import {
   DeleteLessonForm,
   UpdateLessonForm,
 } from "./lesson-forms";
+import AddQuestionForm from "./add-question-form";
+import DeleteQuestionButton from "./delete-question-button";
 
 type CoursePageProps = {
   params: Promise<{ courseId: string }>;
@@ -68,6 +70,56 @@ async function CourseContent({ params }: CoursePageProps) {
 
     lessons = courseLessons;
   }
+
+  let quizQuestions: Array<{
+    id: string;
+    lesson_id: string;
+    prompt: string;
+    options: string[];
+    position: number;
+  }> = [];
+  if (lessons.length > 0) {
+    const { data, error } = await supabase
+      .from("quiz_questions")
+      .select("id, lesson_id, prompt, options, position")
+      .in(
+        "lesson_id",
+        lessons.map((lesson) => lesson.id),
+      )
+      .order("position", { ascending: true });
+
+    if (error) {
+      throw new Error("Could not load quiz questions. Please try again.");
+    }
+    quizQuestions = data;
+  }
+
+  const questionIds = quizQuestions.map((question) => question.id);
+  let answerKeys: Array<{ question_id: string; correct_index: number }> = [];
+  if (questionIds.length > 0) {
+    const { data, error } = await supabase
+      .from("quiz_answer_keys")
+      .select("question_id, correct_index")
+      .in("question_id", questionIds);
+
+    if (error) {
+      throw new Error("Could not load quiz answers. Please try again.");
+    }
+    answerKeys = data;
+  }
+
+  const questionsByLesson = new Map<string, typeof quizQuestions>();
+  for (const question of quizQuestions) {
+    const lessonQuestions = questionsByLesson.get(question.lesson_id) ?? [];
+    lessonQuestions.push(question);
+    questionsByLesson.set(question.lesson_id, lessonQuestions);
+  }
+  const correctIndexByQuestion = new Map(
+    answerKeys.map((answerKey) => [
+      answerKey.question_id,
+      answerKey.correct_index,
+    ]),
+  );
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -132,43 +184,122 @@ async function CourseContent({ params }: CoursePageProps) {
                     </p>
                   ) : (
                     <ol className="mt-5 space-y-3">
-                      {moduleLessons.map((lesson) => (
-                        <li
-                          key={lesson.id}
-                          className="rounded-lg border border-gray-200 p-4"
-                        >
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <p className="text-xs font-medium text-gray-500">
-                                Lesson {lesson.position}
-                              </p>
-                              <h3 className="font-medium text-gray-900">
-                                {lesson.title}
-                              </h3>
+                      {moduleLessons.map((lesson) => {
+                        const lessonQuestions =
+                          questionsByLesson.get(lesson.id) ?? [];
+
+                        return (
+                          <li
+                            key={lesson.id}
+                            className="rounded-lg border border-gray-200 p-4"
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                              <div>
+                                <p className="text-xs font-medium text-gray-500">
+                                  Lesson {lesson.position}
+                                </p>
+                                <h3 className="font-medium text-gray-900">
+                                  {lesson.title}
+                                </h3>
+                              </div>
+                              <div className="flex items-center gap-3">
+                                <details>
+                                  <summary className="cursor-pointer text-sm font-medium text-blue-700 underline">
+                                    Edit
+                                  </summary>
+                                  <div className="mt-3 w-full min-w-64 rounded-lg border border-gray-200 bg-gray-50 p-4 sm:min-w-80">
+                                    <UpdateLessonForm
+                                      lessonId={lesson.id}
+                                      courseId={courseId}
+                                      title={lesson.title}
+                                      content={lesson.content ?? ""}
+                                      videoUrl={lesson.video_url ?? ""}
+                                    />
+                                  </div>
+                                </details>
+                                <DeleteLessonForm
+                                  lessonId={lesson.id}
+                                  courseId={courseId}
+                                />
+                              </div>
                             </div>
-                            <div className="flex items-center gap-3">
-                              <details>
-                                <summary className="cursor-pointer text-sm font-medium text-blue-700 underline">
-                                  Edit
-                                </summary>
-                                <div className="mt-3 w-full min-w-64 rounded-lg border border-gray-200 bg-gray-50 p-4 sm:min-w-80">
-                                  <UpdateLessonForm
+
+                            <details className="mt-4 border-t border-gray-200 pt-3">
+                              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-blue-700">
+                                Quiz ({lessonQuestions.length} questions)
+                              </summary>
+                              <div className="mt-3 space-y-4">
+                                {lessonQuestions.length === 0 ? (
+                                  <p className="text-sm text-gray-600">
+                                    No quiz questions yet.
+                                  </p>
+                                ) : (
+                                  <ol className="space-y-3">
+                                    {lessonQuestions.map((question) => {
+                                      const correctIndex =
+                                        correctIndexByQuestion.get(question.id);
+
+                                      return (
+                                        <li
+                                          key={question.id}
+                                          className="rounded-lg border border-gray-200 bg-gray-50 p-4"
+                                        >
+                                          <p className="font-medium text-gray-900">
+                                            {question.position}.{" "}
+                                            {question.prompt}
+                                          </p>
+                                          <ul className="mt-3 space-y-2">
+                                            {question.options.map(
+                                              (option, optionIndex) => {
+                                                const isCorrect =
+                                                  optionIndex === correctIndex;
+
+                                                return (
+                                                  <li
+                                                    key={`${question.id}-${optionIndex}`}
+                                                    className={`flex min-h-9 items-center gap-2 text-sm text-gray-700 ${
+                                                      isCorrect
+                                                        ? "font-bold text-green-800"
+                                                        : ""
+                                                    }`}
+                                                  >
+                                                    <span
+                                                      className="w-5 shrink-0"
+                                                      aria-hidden="true"
+                                                    >
+                                                      {isCorrect ? "✓" : ""}
+                                                    </span>
+                                                    {option}
+                                                  </li>
+                                                );
+                                              },
+                                            )}
+                                          </ul>
+                                          <DeleteQuestionButton
+                                            questionId={question.id}
+                                            courseId={courseId}
+                                          />
+                                        </li>
+                                      );
+                                    })}
+                                  </ol>
+                                )}
+
+                                {lessonQuestions.length >= 10 ? (
+                                  <p className="text-sm font-medium text-gray-600">
+                                    Maximum of 10 questions reached
+                                  </p>
+                                ) : (
+                                  <AddQuestionForm
                                     lessonId={lesson.id}
                                     courseId={courseId}
-                                    title={lesson.title}
-                                    content={lesson.content ?? ""}
-                                    videoUrl={lesson.video_url ?? ""}
                                   />
-                                </div>
-                              </details>
-                              <DeleteLessonForm
-                                lessonId={lesson.id}
-                                courseId={courseId}
-                              />
-                            </div>
-                          </div>
-                        </li>
-                      ))}
+                                )}
+                              </div>
+                            </details>
+                          </li>
+                        );
+                      })}
                     </ol>
                   )}
 

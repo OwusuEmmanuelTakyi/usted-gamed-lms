@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import CompleteButton from "./complete-button";
+import Quiz from "./quiz";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import { getYouTubeVideoId, isHttpsUrl } from "@/src/lib/video";
@@ -106,6 +107,35 @@ async function LessonContent({ params }: LessonPageProps) {
     throw new Error("Could not load your lesson progress. Please try again.");
   }
 
+  const { data: questions, error: questionsError } = await supabase
+    .from("quiz_questions")
+    .select("id, prompt, options")
+    .eq("lesson_id", lessonId)
+    .order("position", { ascending: true });
+
+  if (questionsError) {
+    throw new Error("Could not load this lesson's quiz. Please try again.");
+  }
+
+  let bestScore: number | null = null;
+  if (questions.length > 0) {
+    const { data: bestAttempt, error: attemptsError } = await supabase
+      .from("quiz_attempts")
+      .select("score, total")
+      .eq("student_id", user.userId)
+      .eq("lesson_id", lessonId)
+      .eq("total", questions.length)
+      .order("score", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (attemptsError) {
+      throw new Error("Could not load your quiz results. Please try again.");
+    }
+
+    bestScore = bestAttempt?.score ?? null;
+  }
+
   const videoUrl = lesson.video_url?.trim() ?? "";
   const youtubeVideoId = videoUrl ? getYouTubeVideoId(videoUrl) : null;
   const externalVideoUrl =
@@ -164,6 +194,15 @@ async function LessonContent({ params }: LessonPageProps) {
             {lesson.content || "No written content for this lesson yet."}
           </div>
         </section>
+
+        {questions.length > 0 && (
+          <Quiz
+            courseId={courseId}
+            lessonId={lessonId}
+            questions={questions}
+            bestScore={bestScore}
+          />
+        )}
 
         <div className="mt-6">
           <CompleteButton
