@@ -141,12 +141,20 @@ async function CourseDashboard() {
                       ? "Visible in the course catalog."
                       : "Only visible to the teaching team until published."}
                   </p>
-                  <Link
-                    href={`/lecturer/courses/${course.id}`}
-                    className="mt-5 inline-flex min-h-11 items-center justify-between rounded-xl border border-usted-burgundy/20 px-4 py-2 font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-                  >
-                    Manage course <span aria-hidden="true">→</span>
-                  </Link>
+                  <div className="mt-5 flex flex-wrap items-center gap-4">
+                    <Link
+                      href={`/lecturer/courses/${course.id}`}
+                      className="inline-flex min-h-11 items-center justify-between rounded-xl border border-usted-burgundy/20 px-4 py-2 font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                    >
+                      Manage course <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link
+                      href={`/lecturer/courses/${course.id}/students`}
+                      className="min-h-11 py-3 text-sm font-semibold text-usted-burgundy underline decoration-usted-burgundy/40 underline-offset-4 motion-safe:transition-colors hover:text-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                    >
+                      Students
+                    </Link>
+                  </div>
                 </article>
               </li>
             ))}

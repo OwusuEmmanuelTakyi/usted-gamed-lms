@@ -509,6 +509,12 @@ async function AdminDashboard({ fullName }: StaffDashboardProps) {
             >
               Create a course <span aria-hidden="true">→</span>
             </Link>
+            <Link
+              href="/admin/users"
+              className="flex min-h-14 items-center justify-between rounded-xl border border-usted-burgundy/20 bg-usted-cream px-5 py-4 font-bold text-usted-burgundy motion-safe:transition-colors hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            >
+              Manage users <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
       </div>

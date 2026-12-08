@@ -135,15 +135,23 @@ async function CourseContent({ params }: CoursePageProps) {
             {course.title}
           </h1>
         </div>
-        <span
-          className={`rounded-full px-3 py-1 text-sm font-semibold ${
-            course.is_published
-              ? "bg-green-100 text-green-800"
-              : "bg-gray-100 text-gray-700"
-          }`}
-        >
-          {course.is_published ? "Published" : "Draft"}
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/lecturer/courses/${courseId}/students`}
+            className="inline-flex min-h-11 items-center rounded-xl border border-usted-burgundy/20 px-4 py-2 text-sm font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+          >
+            View students
+          </Link>
+          <span
+            className={`rounded-full px-3 py-1 text-sm font-semibold ${
+              course.is_published
+                ? "bg-green-100 text-green-800"
+                : "bg-gray-100 text-gray-700"
+            }`}
+          >
+            {course.is_published ? "Published" : "Draft"}
+          </span>
+        </div>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">

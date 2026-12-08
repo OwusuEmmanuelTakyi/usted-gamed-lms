@@ -33,7 +33,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isAuthPage = path.startsWith("/login") || path.startsWith("/signup");
   const isPublic =
-    path === "/" || isAuthPage || path.startsWith("/supabase-test");
+    path === "/" ||
+    isAuthPage ||
+    path === "/forgot-password" ||
+    path === "/auth/callback";
 
   // Logged out and opening a private page -> go to login
   if (!user && !isPublic) {

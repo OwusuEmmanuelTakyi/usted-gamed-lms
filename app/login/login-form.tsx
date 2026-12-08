@@ -57,6 +57,12 @@ export default function LoginForm() {
             required
             className="min-h-12 w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-gray-900 outline-none motion-safe:transition-colors placeholder:text-gray-500 focus-visible:border-usted-burgundy focus-visible:ring-4 focus-visible:ring-usted-burgundy/10"
           />
+          <Link
+            href="/forgot-password"
+            className="mt-2 inline-flex min-h-9 items-center text-sm font-semibold text-usted-burgundy underline decoration-usted-burgundy/40 underline-offset-4 motion-safe:transition-colors hover:text-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+          >
+            Forgot your password?
+          </Link>
         </div>
 
         {state?.error && (
