@@ -1,0 +1,258 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { requireRole } from "@/src/lib/auth";
+import { createClient } from "@/src/lib/supabase/server";
+import {
+  EnrollForm,
+  LeaveCourseControl,
+} from "../course-controls";
+
+type CoursePageProps = {
+  params: Promise<{ courseId: string }>;
+};
+
+async function CourseContent({ params }: CoursePageProps) {
+  const { courseId } = await params;
+  const user = await requireRole(["student"]);
+  const supabase = await createClient();
+
+  const { data: course, error: courseError } = await supabase
+    .from("courses")
+    .select("id, title, description")
+    .eq("id", courseId)
+    .maybeSingle();
+
+  if (courseError) {
+    throw new Error("Could not load this course. Please try again.");
+  }
+  if (!course) {
+    notFound();
+  }
+
+  const { data: modules, error: modulesError } = await supabase
+    .from("modules")
+    .select("id, title, position")
+    .eq("course_id", courseId)
+    .order("position", { ascending: true });
+
+  if (modulesError) {
+    throw new Error("Could not load the course outline. Please try again.");
+  }
+
+  let lessons: {
+    id: string;
+    module_id: string;
+    title: string;
+    position: number;
+  }[] = [];
+  const moduleIds = modules.map((module) => module.id);
+
+  if (moduleIds.length > 0) {
+    const { data: lessonRows, error: lessonsError } = await supabase
+      .from("lessons")
+      .select("id, module_id, title, position")
+      .in("module_id", moduleIds)
+      .order("position", { ascending: true });
+
+    if (lessonsError) {
+      throw new Error("Could not load the course lessons. Please try again.");
+    }
+
+    lessons = lessonRows;
+  }
+
+  const { data: enrollment, error: enrollmentError } = await supabase
+    .from("enrollments")
+    .select("id")
+    .eq("student_id", user.userId)
+    .eq("course_id", courseId)
+    .maybeSingle();
+
+  if (enrollmentError) {
+    throw new Error("Could not check your enrolment. Please try again.");
+  }
+
+  const lessonsByModule = new Map<string, typeof lessons>();
+  for (const lesson of lessons) {
+    const moduleLessons = lessonsByModule.get(lesson.module_id) ?? [];
+    moduleLessons.push(lesson);
+    lessonsByModule.set(lesson.module_id, moduleLessons);
+  }
+
+  const orderedLessons = modules.flatMap((module) =>
+    (lessonsByModule.get(module.id) ?? []).sort(
+      (first, second) => first.position - second.position,
+    ),
+  );
+
+  const completedLessonIds = new Set<string>();
+  if (enrollment && orderedLessons.length > 0) {
+    const { data: progress, error: progressError } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("student_id", user.userId)
+      .in(
+        "lesson_id",
+        orderedLessons.map((lesson) => lesson.id),
+      );
+
+    if (progressError) {
+      throw new Error("Could not load your lesson progress. Please try again.");
+    }
+
+    for (const item of progress) {
+      completedLessonIds.add(item.lesson_id);
+    }
+  }
+
+  const totalLessons = orderedLessons.length;
+  const completedCount = completedLessonIds.size;
+  const progressPercent =
+    totalLessons === 0 ? 0 : Math.round((completedCount / totalLessons) * 100);
+  const nextLesson = orderedLessons.find(
+    (lesson) => !completedLessonIds.has(lesson.id),
+  );
+
+  return (
+    <div className="mx-auto max-w-4xl">
+      <Link
+        href="/courses"
+        className="inline-flex min-h-11 items-center font-medium text-blue-700 underline"
+      >
+        Back to catalog
+      </Link>
+
+      <header className="mt-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <h1 className="text-3xl font-bold text-gray-900">{course.title}</h1>
+        {course.description && (
+          <p className="mt-4 whitespace-pre-wrap leading-7 text-gray-600">
+            {course.description}
+          </p>
+        )}
+        {!enrollment && (
+          <div className="mt-6">
+            <EnrollForm courseId={courseId} />
+          </div>
+        )}
+        {enrollment && (
+          <div className="mt-6 space-y-4">
+            <div>
+              <div className="mb-2 flex items-center justify-between text-sm text-gray-700">
+                <span>
+                  {completedCount} of {totalLessons} lessons
+                </span>
+                <span>{progressPercent}%</span>
+              </div>
+              <div
+                role="progressbar"
+                aria-label="Course progress"
+                aria-valuemin={0}
+                aria-valuemax={totalLessons}
+                aria-valuenow={completedCount}
+                className="h-3 overflow-hidden rounded-full bg-gray-200"
+              >
+                <div
+                  className="h-full rounded-full bg-green-600 transition-all"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            </div>
+            {nextLesson ? (
+              <Link
+                href={`/courses/${courseId}/lessons/${nextLesson.id}`}
+                className="inline-flex min-h-12 items-center rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+              >
+                Continue
+              </Link>
+            ) : (
+              <p className="font-medium text-green-800">
+                {totalLessons === 0
+                  ? "Lessons are coming soon."
+                  : "You have completed every lesson!"}
+              </p>
+            )}
+            <LeaveCourseControl courseId={courseId} />
+          </div>
+        )}
+      </header>
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-2xl font-bold text-gray-900">Course outline</h2>
+        {modules.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-gray-600">
+            Lessons are coming soon.
+          </p>
+        ) : (
+          <ol className="space-y-4">
+            {modules.map((module) => {
+              const moduleLessons = lessonsByModule.get(module.id) ?? [];
+
+              return (
+                <li
+                  key={module.id}
+                  className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+                >
+                  <h3 className="font-semibold text-gray-900">
+                    Module {module.position}: {module.title}
+                  </h3>
+                  {moduleLessons.length === 0 ? (
+                    <p className="mt-3 text-sm text-gray-600">
+                      No lessons in this module yet.
+                    </p>
+                  ) : (
+                    <ol className="mt-3 space-y-1">
+                      {moduleLessons.map((lesson) => {
+                        const completed = completedLessonIds.has(lesson.id);
+                        return (
+                          <li key={lesson.id}>
+                            {enrollment ? (
+                              <Link
+                                href={`/courses/${courseId}/lessons/${lesson.id}`}
+                                className="flex min-h-11 items-center justify-between gap-3 rounded-md px-2 py-2 text-blue-700 hover:bg-blue-50 hover:underline"
+                              >
+                                <span>{lesson.title}</span>
+                                {completed && (
+                                  <span
+                                    aria-label="Completed"
+                                    className="font-bold text-green-700"
+                                  >
+                                    ✓
+                                  </span>
+                                )}
+                              </Link>
+                            ) : (
+                              <span className="flex min-h-11 items-center px-2 py-2 text-gray-700">
+                                {lesson.title}
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function CoursePage({ params }: CoursePageProps) {
+  return (
+    <main className="min-h-screen bg-gray-50 px-4 py-8 sm:py-12">
+      <Suspense
+        fallback={
+          <p className="mx-auto max-w-4xl rounded-xl bg-white p-6 text-gray-600">
+            Loading course...
+          </p>
+        }
+      >
+        <CourseContent params={params} />
+      </Suspense>
+    </main>
+  );
+}

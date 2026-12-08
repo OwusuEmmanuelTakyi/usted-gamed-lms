@@ -51,6 +51,23 @@ async function DashboardContent() {
 
       <p className="mt-4 text-gray-600">{roleMessage}</p>
 
+      {role === "student" && (
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/courses"
+            className="inline-flex min-h-11 items-center rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
+          >
+            Browse courses
+          </Link>
+          <Link
+            href="/my-learning"
+            className="inline-flex min-h-11 items-center rounded-md border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            My learning
+          </Link>
+        </div>
+      )}
+
       {(role === "lecturer" || role === "admin") && (
         <Link
           href="/lecturer"
