@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import Link from "next/link";
 import { logout } from "@/app/auth/actions";
 import { createClient } from "@/src/lib/supabase/server";
 
@@ -49,6 +50,15 @@ async function DashboardContent() {
       </div>
 
       <p className="mt-4 text-gray-600">{roleMessage}</p>
+
+      {(role === "lecturer" || role === "admin") && (
+        <Link
+          href="/lecturer"
+          className="mt-6 inline-flex rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800"
+        >
+          Manage my courses
+        </Link>
+      )}
 
       <form action={logout} className="mt-6">
         <button
