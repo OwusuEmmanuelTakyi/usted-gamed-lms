@@ -1,5 +1,42 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Learn Practical Skills",
+  description:
+    "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with the USTED Learning Hub.",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "USTED Learning Hub",
+    title: "Learn Practical Skills",
+    description:
+      "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with the USTED Learning Hub.",
+    images: [
+      {
+        url: "/usted-logo.png",
+        width: 764,
+        height: 299,
+        alt: "Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Learn Practical Skills",
+    description:
+      "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with the USTED Learning Hub.",
+    images: ["/usted-logo.png"],
+  },
+};
 
 const learningSteps = [
   {
@@ -364,23 +401,97 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-stone-200 bg-white px-4 py-7 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-stone-600">USTED Learning Hub</p>
-          <nav aria-label="Footer navigation" className="flex gap-5">
-            <Link
-              href="/login"
-              className="min-h-11 rounded-sm py-2 text-sm font-semibold text-usted-burgundy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/signup"
-              className="min-h-11 rounded-sm py-2 text-sm font-semibold text-usted-burgundy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-            >
-              Create account
-            </Link>
-          </nav>
+      <footer className="relative isolate overflow-hidden bg-usted-charcoal text-white">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-usted-burgundy via-usted-gold to-usted-burgundy"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-usted-burgundy/30 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.9fr]">
+            <div>
+              <Link
+                href="/"
+                aria-label="USTED Learning Hub home"
+                className="group inline-flex rounded-xl bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-usted-gold"
+              >
+                <Image
+                  src="/usted-logo.png"
+                  alt=""
+                  width={764}
+                  height={299}
+                  className="h-auto w-40 rounded-lg motion-safe:transition-transform motion-safe:group-hover:scale-[1.02]"
+                />
+              </Link>
+              <p className="mt-5 max-w-md text-sm leading-7 text-white/75">
+                A welcoming digital space to build practical skills, practise
+                what you learn and celebrate your progress.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-usted-gold">
+                Explore
+              </h2>
+              <nav
+                aria-label="Footer navigation"
+                className="mt-3 flex flex-col items-start"
+              >
+                {[
+                  ["Learning", "#learning"],
+                  ["How it works", "#how-it-works"],
+                  ["About USTED", "#about"],
+                ].map(([label, href]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="group inline-flex min-h-11 items-center gap-2 rounded-sm py-2 text-sm font-medium text-white/80 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-gold motion-safe:transition-colors"
+                  >
+                    {label}
+                    <span
+                      aria-hidden="true"
+                      className="text-usted-gold motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
+                    >
+                      →
+                    </span>
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-usted-gold">
+                Start your journey
+              </h2>
+              <p className="mt-3 max-w-xs text-sm leading-6 text-white/75">
+                Your next step is easy to find. Sign in or create an account to
+                get started.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link
+                  href="/signup"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-usted-gold px-4 py-2 text-sm font-bold text-usted-charcoal hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-safe:transition-all motion-safe:hover:-translate-y-0.5"
+                >
+                  Create account
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:border-white/70 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-usted-gold motion-safe:transition-colors"
+                >
+                  Log in
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+            <p>USTED Learning Hub</p>
+            <p>Practical learning. Purposeful progress.</p>
+          </div>
         </div>
       </footer>
     </>

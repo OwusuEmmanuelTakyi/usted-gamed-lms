@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getSiteUrl } from "@/src/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,9 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "USTED Learning Hub",
+  metadataBase: getSiteUrl(),
+  title: {
+    default: "USTED Learning Hub",
+    template: "%s | USTED Learning Hub",
+  },
   description:
     "Learn practical skills, practise with quizzes and track your progress with the USTED Learning Hub.",
+  applicationName: "USTED Learning Hub",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
