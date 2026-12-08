@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { logout } from "@/app/auth/actions";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 
@@ -185,19 +184,17 @@ export default function LecturerPage() {
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             <Link
+              href="/profile"
+              className="inline-flex min-h-12 items-center rounded-xl border border-usted-burgundy/20 px-4 py-3 font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            >
+              Profile
+            </Link>
+            <Link
               href="/lecturer/courses/new"
               className="inline-flex min-h-12 items-center rounded-xl bg-usted-burgundy px-4 py-3 font-bold text-white motion-safe:transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
             >
               + New course
             </Link>
-            <form action={logout}>
-              <button
-                type="submit"
-                className="min-h-12 rounded-xl border border-gray-300 px-4 py-3 font-semibold text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-              >
-                Log out
-              </button>
-            </form>
           </div>
         </header>
 

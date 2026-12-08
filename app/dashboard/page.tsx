@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { logout } from "@/app/auth/actions";
 import StudentNav from "@/src/components/StudentNav";
 import {
   doneToday,
@@ -370,14 +369,6 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
             )}
           </section>
 
-          <form action={logout} className="pt-2">
-            <button
-              type="submit"
-              className="inline-flex min-h-11 items-center rounded-xl border border-gray-300 bg-white px-4 py-2 font-medium text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy"
-            >
-              Log out
-            </button>
-          </form>
         </div>
       </main>
       <StudentNav active="home" />
@@ -440,14 +431,12 @@ async function AdminDashboard({ fullName }: StaffDashboardProps) {
               <p className="mt-1 text-sm text-gray-600">Platform overview</p>
             </div>
           </div>
-          <form action={logout}>
-            <button
-              type="submit"
-              className="min-h-11 rounded-xl border border-gray-300 px-4 py-2 font-semibold text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-            >
-              Log out
-            </button>
-          </form>
+          <Link
+            href="/profile"
+            className="inline-flex min-h-11 items-center rounded-xl border border-usted-burgundy/20 px-4 py-2 text-sm font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+          >
+            Profile
+          </Link>
         </header>
 
         <section className="rounded-3xl bg-gradient-to-br from-usted-burgundy-deep to-usted-burgundy p-6 text-white shadow-lg sm:p-8">
@@ -536,14 +525,12 @@ function LecturerWelcome({ fullName }: StaffDashboardProps) {
             height={67}
             className="h-11 w-auto"
           />
-          <form action={logout}>
-            <button
-              type="submit"
-              className="min-h-11 rounded-xl border border-gray-300 px-4 py-2 font-semibold text-gray-700 motion-safe:transition-colors hover:border-usted-burgundy/40 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-            >
-              Log out
-            </button>
-          </form>
+          <Link
+            href="/profile"
+            className="inline-flex min-h-11 items-center rounded-xl border border-usted-burgundy/20 px-4 py-2 text-sm font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+          >
+            Profile
+          </Link>
         </header>
 
         <section className="rounded-3xl bg-gradient-to-br from-usted-burgundy-deep to-usted-burgundy p-6 text-white shadow-lg sm:p-10">
