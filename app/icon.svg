@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="brand" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#83143D"/>
+      <stop offset="1" stop-color="#4F0A27"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#brand)"/>
+  <circle cx="32" cy="34" r="20" stroke="#F2C653" stroke-width="1.8" opacity=".8"/>
+  <path d="m18 38 9-11 10 12 10-15" stroke="#FFF9E8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M18 38h29m-20-11v20m10-8v8m10-23v23" stroke="#F2C653" stroke-linecap="round" stroke-width="1.8" opacity=".9"/>
+  <circle cx="18" cy="38" r="3.2" fill="#F2C653" stroke="#FFF9E8" stroke-width="1.4"/>
+  <circle cx="27" cy="27" r="3.2" fill="#F2C653" stroke="#FFF9E8" stroke-width="1.4"/>
+  <circle cx="37" cy="39" r="3.2" fill="#F2C653" stroke="#FFF9E8" stroke-width="1.4"/>
+  <circle cx="47" cy="24" r="3.2" fill="#F2C653" stroke="#FFF9E8" stroke-width="1.4"/>
+  <path d="m50 8 1.7 4.3L56 14l-4.3 1.7L50 20l-1.7-4.3L44 14l4.3-1.7L50 8Z" fill="#FFF9E8"/>
+</svg>

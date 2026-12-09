@@ -14,6 +14,7 @@ import {
 } from "./lesson-forms";
 import AddQuestionForm from "./add-question-form";
 import DeleteQuestionButton from "./delete-question-button";
+import AiQuizGenerator from "./ai-quiz-generator";
 
 type CoursePageProps = {
   params: Promise<{ courseId: string }>;
@@ -292,6 +293,11 @@ async function CourseContent({ params }: CoursePageProps) {
                                     })}
                                   </ol>
                                 )}
+
+                                <AiQuizGenerator
+                                  lessonId={lesson.id}
+                                  courseId={courseId}
+                                />
 
                                 {lessonQuestions.length >= 10 ? (
                                   <p className="text-sm font-medium text-gray-600">

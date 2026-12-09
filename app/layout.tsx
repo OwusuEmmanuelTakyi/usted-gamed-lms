@@ -16,12 +16,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
-    default: "USTED Learning Hub",
-    template: "%s | USTED Learning Hub",
+    default: "USTED LearnAI",
+    template: "%s | USTED LearnAI",
   },
   description:
-    "Learn practical skills, practise with quizzes and track your progress with the USTED Learning Hub.",
-  applicationName: "USTED Learning Hub",
+    "Build practical skills, practise with quizzes and track your progress with USTED LearnAI.",
+  applicationName: "USTED LearnAI",
   robots: {
     index: false,
     follow: false,

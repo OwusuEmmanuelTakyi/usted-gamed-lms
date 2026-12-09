@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Learn Practical Skills",
   description:
-    "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with the USTED Learning Hub.",
+    "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with USTED LearnAI.",
   alternates: {
     canonical: "/",
   },
@@ -16,10 +16,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    siteName: "USTED Learning Hub",
+    siteName: "USTED LearnAI",
     title: "Learn Practical Skills",
     description:
-      "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with the USTED Learning Hub.",
+      "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with USTED LearnAI.",
     images: [
       {
         url: "/usted-logo.png",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Learn Practical Skills",
     description:
-      "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with the USTED Learning Hub.",
+      "Explore practical skills courses, follow clear lessons, practise with quizzes and track your progress with USTED LearnAI.",
     images: ["/usted-logo.png"],
   },
 };
@@ -95,12 +95,12 @@ export default function Home() {
             className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-usted-burgundy"
           >
             <Image
-              src="/usted-logo.png"
-              alt="Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development"
-              width={764}
-              height={299}
+              src="/usted-learnai-logo.svg"
+              alt="USTED LearnAI"
+              width={520}
+              height={128}
               preload
-              className="h-auto w-36 sm:w-48"
+              className="h-auto w-44 sm:w-56"
             />
           </Link>
 
@@ -163,7 +163,7 @@ export default function Home() {
                   aria-hidden="true"
                   className="h-2 w-2 rounded-full bg-usted-gold"
                 />
-                USTED learning hub
+                USTED LearnAI
               </p>
               <h1 className="mt-6 text-4xl font-black leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                 Learn practical skills.
@@ -416,15 +416,15 @@ export default function Home() {
             <div>
               <Link
                 href="/"
-                aria-label="USTED Learning Hub home"
+                aria-label="USTED LearnAI home"
                 className="group inline-flex rounded-xl bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-usted-gold"
               >
                 <Image
-                  src="/usted-logo.png"
+                  src="/usted-learnai-logo.svg"
                   alt=""
-                  width={764}
-                  height={299}
-                  className="h-auto w-40 rounded-lg motion-safe:transition-transform motion-safe:group-hover:scale-[1.02]"
+                  width={520}
+                  height={128}
+                  className="h-auto w-48 rounded-lg motion-safe:transition-transform motion-safe:group-hover:scale-[1.02]"
                 />
               </Link>
               <p className="mt-5 max-w-md text-sm leading-7 text-white/75">
@@ -489,7 +489,7 @@ export default function Home() {
           </div>
 
           <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
-            <p>USTED Learning Hub</p>
+            <p>USTED LearnAI</p>
             <p>Practical learning. Purposeful progress.</p>
           </div>
         </div>

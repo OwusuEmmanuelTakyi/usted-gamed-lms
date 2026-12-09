@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="128" viewBox="0 0 520 128" fill="none">
+  <defs>
+    <linearGradient id="brand" x1="8" y1="8" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#83143D"/>
+      <stop offset="1" stop-color="#4F0A27"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="8" width="112" height="112" rx="30" fill="url(#brand)"/>
+  <circle cx="62" cy="64" r="37" stroke="#F2C653" stroke-width="2.5" opacity=".8"/>
+  <path d="m37 69 16-19 17 20 18-25" stroke="#FFF9E8" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M37 69h49M53 50v35m17-15v20m18-45v40" stroke="#F2C653" stroke-linecap="round" stroke-width="2.5" opacity=".9"/>
+  <circle cx="37" cy="69" r="5" fill="#F2C653" stroke="#FFF9E8" stroke-width="2"/>
+  <circle cx="53" cy="50" r="5" fill="#F2C653" stroke="#FFF9E8" stroke-width="2"/>
+  <circle cx="70" cy="70" r="5" fill="#F2C653" stroke="#FFF9E8" stroke-width="2"/>
+  <circle cx="88" cy="45" r="5" fill="#F2C653" stroke="#FFF9E8" stroke-width="2"/>
+  <path d="m99 20 2.2 5.8L107 28l-5.8 2.2L99 36l-2.2-5.8L91 28l5.8-2.2L99 20Z" fill="#FFF9E8"/>
+  <text x="146" y="42" fill="#6D1033" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4">USTED</text>
+  <text x="144" y="91" fill="#26232A" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.5">Learn<tspan fill="#6D1033">AI</tspan></text>
+  <text x="148" y="113" fill="#68636A" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="700" letter-spacing="2.1">SKILLS • LEARNING • FUTURE</text>
+</svg>

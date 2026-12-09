@@ -157,6 +157,99 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
     ];
   });
 
+  // Find the student's weakest quiz lessons for the revision card.
+  const { data: quizAttempts, error: quizAttemptsError } = await supabase
+    .from("quiz_attempts")
+    .select("lesson_id, score, total")
+    .eq("student_id", userId);
+
+  if (quizAttemptsError) {
+    throw new Error("Could not load your quiz scores. Please try again.");
+  }
+
+  const bestScoreByLesson = new Map<string, number>();
+  for (const attempt of quizAttempts) {
+    if (attempt.total <= 0) {
+      continue;
+    }
+
+    const percentage = (attempt.score / attempt.total) * 100;
+    const currentBest = bestScoreByLesson.get(attempt.lesson_id);
+    if (currentBest === undefined || percentage > currentBest) {
+      bestScoreByLesson.set(attempt.lesson_id, percentage);
+    }
+  }
+
+  const weakLessons = [...bestScoreByLesson.entries()]
+    .filter(([, percentage]) => percentage < 60)
+    .sort((first, second) => first[1] - second[1])
+    .slice(0, 3);
+
+  type RevisionLesson = {
+    lessonId: string;
+    title: string;
+    courseId: string;
+    percentage: number;
+  };
+
+  let revisionLessons: RevisionLesson[] = [];
+  if (weakLessons.length > 0) {
+    const weakLessonIds = weakLessons.map(([lessonId]) => lessonId);
+    const { data: revisionLessonRows, error: revisionLessonsError } =
+      await supabase
+        .from("lessons")
+        .select("id, title, module_id")
+        .in("id", weakLessonIds);
+
+    if (revisionLessonsError) {
+      throw new Error("Could not load lessons to revise. Please try again.");
+    }
+
+    const revisionModuleIds = [
+      ...new Set(revisionLessonRows.map((lesson) => lesson.module_id)),
+    ];
+    let revisionModuleRows: Array<{ id: string; course_id: string }> = [];
+
+    if (revisionModuleIds.length > 0) {
+      const { data, error } = await supabase
+        .from("modules")
+        .select("id, course_id")
+        .in("id", revisionModuleIds);
+
+      if (error) {
+        throw new Error("Could not load your revision courses. Please try again.");
+      }
+      revisionModuleRows = data;
+    }
+
+    const courseIdByModuleId = new Map(
+      revisionModuleRows.map((courseModule) => [
+        courseModule.id,
+        courseModule.course_id,
+      ]),
+    );
+    const percentageByLessonId = new Map(weakLessons);
+
+    revisionLessons = revisionLessonRows.flatMap((lesson) => {
+      const courseId = courseIdByModuleId.get(lesson.module_id);
+      const percentage = percentageByLessonId.get(lesson.id);
+      if (!courseId || percentage === undefined) {
+        return [];
+      }
+
+      return [
+        {
+          lessonId: lesson.id,
+          title: lesson.title,
+          courseId,
+          percentage: Math.round(percentage),
+        },
+      ];
+    }).sort((first, second) =>
+      first.percentage - second.percentage,
+    );
+  }
+
   // Calculate the daily streak only after all request-time data has loaded.
   const streak = displayedStreak(stats);
   const isDoneToday = doneToday(stats);
@@ -178,10 +271,10 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
           <div className="flex items-center justify-between gap-3">
             <div className="rounded-xl bg-white px-2 py-1 shadow-sm">
               <Image
-                src="/usted-logo.png"
-                alt="USTED Learning Hub"
-                width={170}
-                height={67}
+                src="/usted-learnai-logo.svg"
+                alt="USTED LearnAI"
+                width={520}
+                height={128}
                 className="h-11 w-auto"
               />
             </div>
@@ -285,6 +378,43 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
               </p>
             )}
           </section>
+
+          {revisionLessons.length > 0 && (
+            <section
+              aria-labelledby="revision-heading"
+              className="rounded-3xl border border-usted-burgundy/10 bg-white p-5 shadow-sm sm:p-6"
+            >
+              <h2
+                id="revision-heading"
+                className="text-xl font-bold text-usted-charcoal"
+              >
+                Revise this next 📖
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {revisionLessons.map((lesson) => (
+                  <li
+                    key={lesson.lessonId}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-usted-cream p-4"
+                  >
+                    <div>
+                      <p className="font-semibold text-gray-900">
+                        {lesson.title}
+                      </p>
+                      <p className="mt-1 text-sm text-gray-600">
+                        Best score: {lesson.percentage}%
+                      </p>
+                    </div>
+                    <Link
+                      href={`/courses/${lesson.courseId}/lessons/${lesson.lessonId}`}
+                      className="inline-flex min-h-11 items-center rounded-xl bg-usted-burgundy px-4 py-2 font-bold text-white motion-safe:transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                    >
+                      Review
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="my-courses-heading">
             <h2
@@ -418,10 +548,10 @@ async function AdminDashboard({ fullName }: StaffDashboardProps) {
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-4 shadow-sm sm:p-6">
           <div className="flex items-center gap-4">
             <Image
-              src="/usted-logo.png"
-              alt="USTED Learning Hub"
-              width={170}
-              height={67}
+              src="/usted-learnai-logo.svg"
+              alt="USTED LearnAI"
+              width={520}
+              height={128}
               className="h-11 w-auto"
             />
             <div className="hidden border-l border-gray-200 pl-4 sm:block">
@@ -519,10 +649,10 @@ function LecturerWelcome({ fullName }: StaffDashboardProps) {
       <div className="mx-auto max-w-4xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-4 shadow-sm sm:p-6">
           <Image
-            src="/usted-logo.png"
-            alt="USTED Learning Hub"
-            width={170}
-            height={67}
+            src="/usted-learnai-logo.svg"
+            alt="USTED LearnAI"
+            width={520}
+            height={128}
             className="h-11 w-auto"
           />
           <Link

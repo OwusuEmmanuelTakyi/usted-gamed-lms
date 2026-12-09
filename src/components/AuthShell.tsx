@@ -18,10 +18,10 @@ export default function AuthShell({ children }: AuthShellProps) {
             className="relative z-10 inline-flex w-fit rounded-xl bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-usted-gold"
           >
             <Image
-              src="/usted-logo.png"
-              alt="USTED Learning Hub"
-              width={190}
-              height={75}
+              src="/usted-learnai-logo.svg"
+              alt="USTED LearnAI"
+              width={520}
+              height={128}
               className="h-12 w-auto"
             />
           </Link>

@@ -171,14 +171,14 @@ export default function LecturerPage() {
         <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-4 shadow-sm sm:p-5">
           <Link
             href="/dashboard"
-            aria-label="USTED Learning Hub dashboard"
+            aria-label="USTED LearnAI dashboard"
             className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-usted-burgundy"
           >
             <Image
-              src="/usted-logo.png"
-              alt="USTED Learning Hub"
-              width={170}
-              height={67}
+              src="/usted-learnai-logo.svg"
+              alt="USTED LearnAI"
+              width={520}
+              height={128}
               className="h-11 w-auto"
             />
           </Link>

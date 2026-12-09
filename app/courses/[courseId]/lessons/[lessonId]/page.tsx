@@ -7,6 +7,7 @@ import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import { getYouTubeVideoId, isHttpsUrl } from "@/src/lib/video";
 import StudentNav from "@/src/components/StudentNav";
+import AiTutor from "./ai-tutor";
 
 type LessonPageProps = {
   params: Promise<{ courseId: string; lessonId: string }>;
@@ -194,6 +195,8 @@ async function LessonContent({ params }: LessonPageProps) {
             {lesson.content || "No written content for this lesson yet."}
           </div>
         </section>
+
+        <AiTutor lessonId={lessonId} />
 
         {questions.length > 0 && (
           <Quiz
