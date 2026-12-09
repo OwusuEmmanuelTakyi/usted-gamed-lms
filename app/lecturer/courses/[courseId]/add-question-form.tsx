@@ -46,7 +46,7 @@ export default function AddQuestionForm({
           minLength={3}
           maxLength={300}
           required
-          className="min-h-20 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="min-h-20 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
 
@@ -72,7 +72,7 @@ export default function AddQuestionForm({
                 name={optionName}
                 type="text"
                 required={!isOptional}
-                className="min-h-12 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="min-h-12 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
               />
             </div>
           );
@@ -99,7 +99,7 @@ export default function AddQuestionForm({
                   name="correctIndex"
                   value={index}
                   defaultChecked={index === 0}
-                  className="h-4 w-4 accent-blue-700"
+                  className="h-4 w-4 accent-usted-burgundy"
                 />
                 <span>Option {optionLabel}</span>
               </label>
@@ -125,7 +125,7 @@ export default function AddQuestionForm({
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 w-full rounded-md bg-blue-700 px-4 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-12 w-full rounded-md bg-usted-burgundy px-4 py-3 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Adding question..." : "Add question"}
       </button>

@@ -116,7 +116,7 @@ async function CourseContent({ params }: CoursePageProps) {
     <div className="mx-auto max-w-4xl">
       <Link
         href="/courses"
-        className="inline-flex min-h-11 items-center font-medium text-blue-700 underline"
+        className="inline-flex min-h-11 items-center font-medium text-usted-burgundy underline"
       >
         Back to catalog
       </Link>
@@ -159,7 +159,7 @@ async function CourseContent({ params }: CoursePageProps) {
             {nextLesson ? (
               <Link
                 href={`/courses/${courseId}/lessons/${nextLesson.id}`}
-                className="inline-flex min-h-12 items-center rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+                className="inline-flex min-h-12 items-center rounded-lg bg-usted-burgundy px-5 py-3 font-semibold text-white hover:bg-usted-burgundy-deep"
               >
                 Continue
               </Link>
@@ -206,7 +206,7 @@ async function CourseContent({ params }: CoursePageProps) {
                             {enrollment ? (
                               <Link
                                 href={`/courses/${courseId}/lessons/${lesson.id}`}
-                                className="flex min-h-11 items-center justify-between gap-3 rounded-md px-2 py-2 text-blue-700 hover:bg-blue-50 hover:underline"
+                                className="flex min-h-11 items-center justify-between gap-3 rounded-md px-2 py-2 text-usted-burgundy hover:bg-usted-cream hover:underline"
                               >
                                 <span>{lesson.title}</span>
                                 {completed && (
@@ -241,7 +241,7 @@ async function CourseContent({ params }: CoursePageProps) {
 export default function CoursePage({ params }: CoursePageProps) {
   return (
     <>
-      <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+      <main className="min-h-screen bg-usted-cream px-4 py-8 pb-28 sm:py-12 sm:pb-28">
         <Suspense
           fallback={
             <p className="mx-auto max-w-4xl rounded-xl bg-white p-6 text-gray-600">

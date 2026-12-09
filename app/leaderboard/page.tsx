@@ -36,7 +36,7 @@ async function LeaderboardContent({ searchParams }: LeaderboardPageProps) {
       : "Total XP since you joined";
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+    <main className="min-h-screen bg-usted-cream px-4 py-8 pb-28 sm:py-12 sm:pb-28">
       <div className="mx-auto max-w-2xl">
         <header className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900">Leaderboard</h1>
@@ -51,7 +51,7 @@ async function LeaderboardContent({ searchParams }: LeaderboardPageProps) {
             aria-current={period === "week" ? "page" : undefined}
             className={`flex min-h-12 items-center justify-center rounded-lg px-3 text-center font-semibold ${
               period === "week"
-                ? "bg-blue-700 text-white"
+                ? "bg-usted-burgundy text-white"
                 : "text-gray-700 hover:bg-gray-100"
             }`}
           >
@@ -62,7 +62,7 @@ async function LeaderboardContent({ searchParams }: LeaderboardPageProps) {
             aria-current={period === "all" ? "page" : undefined}
             className={`flex min-h-12 items-center justify-center rounded-lg px-3 text-center font-semibold ${
               period === "all"
-                ? "bg-blue-700 text-white"
+                ? "bg-usted-burgundy text-white"
                 : "text-gray-700 hover:bg-gray-100"
             }`}
           >
@@ -78,7 +78,7 @@ async function LeaderboardContent({ searchParams }: LeaderboardPageProps) {
             </p>
             <Link
               href="/dashboard"
-              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-usted-burgundy px-5 py-3 font-semibold text-white hover:bg-usted-burgundy-deep"
             >
               Go to dashboard
             </Link>
@@ -98,7 +98,7 @@ async function LeaderboardContent({ searchParams }: LeaderboardPageProps) {
                 <li
                   className={`flex min-h-20 items-center gap-4 rounded-xl border bg-white p-4 shadow-sm ${
                     row.is_me
-                      ? "border-blue-500 bg-blue-50 ring-1 ring-blue-200"
+                      ? "border-usted-burgundy bg-usted-cream ring-1 ring-usted-burgundy/20"
                       : "border-gray-200"
                   }`}
                 >
@@ -112,7 +112,7 @@ async function LeaderboardContent({ searchParams }: LeaderboardPageProps) {
                     {row.display_name}
                   </span>
                   {row.is_me && (
-                    <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-800">
+                    <span className="rounded-full bg-usted-cream px-3 py-1 text-xs font-bold text-usted-burgundy">
                       You
                     </span>
                   )}
@@ -136,7 +136,7 @@ export default function LeaderboardPage({
     <>
       <Suspense
         fallback={
-          <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+          <main className="min-h-screen bg-usted-cream px-4 py-8 pb-28 sm:py-12 sm:pb-28">
             <p className="mx-auto max-w-2xl rounded-xl bg-white p-6 text-gray-600">
               Loading leaderboard...
             </p>

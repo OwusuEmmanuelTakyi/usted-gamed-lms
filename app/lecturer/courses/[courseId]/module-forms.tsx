@@ -23,7 +23,7 @@ export function AddModuleForm({ courseId }: { courseId: string }) {
           minLength={2}
           maxLength={120}
           required
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       {state?.error && (
@@ -39,7 +39,7 @@ export function AddModuleForm({ courseId }: { courseId: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Adding..." : "Add module"}
       </button>

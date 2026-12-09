@@ -205,7 +205,7 @@ function QuizAttempt({
           {questions.map((question, questionIndex) => (
             <fieldset
               key={question.id}
-              className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50/60 p-4 sm:p-5"
+              className="space-y-3 rounded-2xl border border-gray-200 bg-usted-cream/60 p-4 sm:p-5"
             >
               <legend className="px-1 font-semibold leading-6 text-usted-charcoal">
                 <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-usted-cream text-xs font-bold text-usted-burgundy">

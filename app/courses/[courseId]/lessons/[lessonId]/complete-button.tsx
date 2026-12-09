@@ -37,7 +37,7 @@ function NextLessonLink({
   return (
     <Link
       href={nextLessonHref ?? `/courses/${courseId}`}
-      className="inline-flex min-h-12 items-center justify-center rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800"
+      className="inline-flex min-h-12 items-center justify-center rounded-lg bg-usted-burgundy px-5 py-3 font-semibold text-white hover:bg-usted-burgundy-deep"
     >
       {nextLessonHref ? "Next lesson" : "Back to course"}
     </Link>
@@ -141,7 +141,7 @@ export default function CompleteButton({
         <button
           type="submit"
           disabled={pending}
-          className="min-h-14 w-full rounded-lg bg-blue-700 px-5 py-4 text-lg font-bold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-14 w-full rounded-lg bg-usted-burgundy px-5 py-4 text-lg font-bold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Saving..." : "Complete lesson  +10 XP"}
         </button>

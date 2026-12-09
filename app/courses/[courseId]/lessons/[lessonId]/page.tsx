@@ -247,7 +247,7 @@ async function LessonContent({ params }: LessonPageProps) {
           {previousLesson ? (
             <Link
               href={`/courses/${courseId}/lessons/${previousLesson.id}`}
-              className="flex min-h-14 items-center rounded-xl border border-gray-300 bg-white px-4 py-3 font-medium text-blue-700 hover:bg-blue-50"
+              className="flex min-h-14 items-center rounded-xl border border-gray-300 bg-white px-4 py-3 font-medium text-usted-burgundy hover:bg-usted-cream"
             >
               <span>
                 <span className="block text-xs text-gray-500">Previous</span>
@@ -262,7 +262,7 @@ async function LessonContent({ params }: LessonPageProps) {
           {nextLesson ? (
             <Link
               href={`/courses/${courseId}/lessons/${nextLesson.id}`}
-              className="flex min-h-14 items-center justify-end rounded-xl border border-gray-300 bg-white px-4 py-3 text-right font-medium text-blue-700 hover:bg-blue-50"
+              className="flex min-h-14 items-center justify-end rounded-xl border border-gray-300 bg-white px-4 py-3 text-right font-medium text-usted-burgundy hover:bg-usted-cream"
             >
               <span>
                 <span className="block text-xs text-gray-500">Next</span>
@@ -285,7 +285,7 @@ export default function LessonPage({ params }: LessonPageProps) {
     <>
       <Suspense
         fallback={
-          <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+          <main className="min-h-screen bg-usted-cream px-4 py-8 pb-28 sm:py-12 sm:pb-28">
             <p className="mx-auto max-w-3xl rounded-xl bg-white p-6 text-gray-600">
               Loading lesson...
             </p>

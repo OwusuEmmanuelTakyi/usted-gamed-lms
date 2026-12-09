@@ -13,7 +13,7 @@ export function EnrollForm({ courseId }: { courseId: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="min-h-12 rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-12 rounded-lg bg-usted-burgundy px-5 py-3 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Enrolling..." : "Enrol in this course"}
         </button>

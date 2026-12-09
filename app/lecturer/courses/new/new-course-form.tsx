@@ -30,7 +30,7 @@ export default function NewCourseForm() {
             minLength={3}
             maxLength={120}
             required
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
           />
         </div>
 
@@ -46,7 +46,7 @@ export default function NewCourseForm() {
             name="description"
             rows={4}
             maxLength={1000}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
           />
         </div>
 
@@ -62,7 +62,7 @@ export default function NewCourseForm() {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
         >
           {pending ? "Creating course..." : "Create course"}
         </button>
@@ -70,7 +70,7 @@ export default function NewCourseForm() {
 
       <Link
         href="/lecturer"
-        className="mt-5 inline-block text-sm font-medium text-blue-700 underline"
+        className="mt-5 inline-block text-sm font-medium text-usted-burgundy underline"
       >
         Back to my courses
       </Link>

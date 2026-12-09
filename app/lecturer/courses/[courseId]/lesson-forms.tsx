@@ -35,7 +35,7 @@ export function AddLessonForm({
           minLength={2}
           maxLength={120}
           required
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       <div>
@@ -49,7 +49,7 @@ export function AddLessonForm({
           id={`lesson-content-${moduleId}`}
           name="content"
           rows={3}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       <div>
@@ -64,7 +64,7 @@ export function AddLessonForm({
           name="videoUrl"
           type="url"
           placeholder="https://"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       {state?.error && (
@@ -80,7 +80,7 @@ export function AddLessonForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Adding..." : "Add lesson"}
       </button>
@@ -122,7 +122,7 @@ export function UpdateLessonForm({
           minLength={2}
           maxLength={120}
           required
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       <div>
@@ -137,7 +137,7 @@ export function UpdateLessonForm({
           name="content"
           defaultValue={content}
           rows={4}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       <div>
@@ -153,7 +153,7 @@ export function UpdateLessonForm({
           type="url"
           defaultValue={videoUrl}
           placeholder="https://"
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
         />
       </div>
       {state?.error && (
@@ -169,7 +169,7 @@ export function UpdateLessonForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Saving..." : "Save lesson"}
       </button>

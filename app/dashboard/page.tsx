@@ -579,6 +579,14 @@ async function AdminDashboard({ fullName }: StaffDashboardProps) {
           <p className="mt-3 max-w-2xl text-white/90">
             Here is a quick look at the learning community and course activity.
           </p>
+          <div className="mt-6">
+            <Link
+              href="/admin"
+              className="inline-flex min-h-14 items-center rounded-xl bg-usted-gold px-5 py-3 font-bold text-usted-charcoal motion-safe:transition-colors hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Open admin area <span className="ml-2" aria-hidden="true">→</span>
+            </Link>
+          </div>
         </section>
 
         <section aria-label="Platform totals">
@@ -737,7 +745,7 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12">
+        <main className="flex min-h-screen items-center justify-center bg-usted-cream px-4 py-12">
           <p className="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-600">
             Loading your dashboard...
           </p>

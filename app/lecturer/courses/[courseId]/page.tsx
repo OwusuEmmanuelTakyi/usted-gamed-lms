@@ -128,7 +128,7 @@ async function CourseContent({ params }: CoursePageProps) {
         <div>
           <Link
             href="/lecturer"
-            className="text-sm font-medium text-blue-700 underline"
+            className="text-sm font-medium text-usted-burgundy underline"
           >
             Back to my courses
           </Link>
@@ -213,10 +213,10 @@ async function CourseContent({ params }: CoursePageProps) {
                               </div>
                               <div className="flex items-center gap-3">
                                 <details>
-                                  <summary className="cursor-pointer text-sm font-medium text-blue-700 underline">
+                                  <summary className="cursor-pointer text-sm font-medium text-usted-burgundy underline">
                                     Edit
                                   </summary>
-                                  <div className="mt-3 w-full min-w-64 rounded-lg border border-gray-200 bg-gray-50 p-4 sm:min-w-80">
+                                  <div className="mt-3 w-full min-w-64 rounded-lg border border-gray-200 bg-usted-cream p-4 sm:min-w-80">
                                     <UpdateLessonForm
                                       lessonId={lesson.id}
                                       courseId={courseId}
@@ -234,7 +234,7 @@ async function CourseContent({ params }: CoursePageProps) {
                             </div>
 
                             <details className="mt-4 border-t border-gray-200 pt-3">
-                              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-blue-700">
+                              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-usted-burgundy">
                                 Quiz ({lessonQuestions.length} questions)
                               </summary>
                               <div className="mt-3 space-y-4">
@@ -251,7 +251,7 @@ async function CourseContent({ params }: CoursePageProps) {
                                       return (
                                         <li
                                           key={question.id}
-                                          className="rounded-lg border border-gray-200 bg-gray-50 p-4"
+                                          className="rounded-lg border border-gray-200 bg-usted-cream p-4"
                                         >
                                           <p className="font-medium text-gray-900">
                                             {question.position}.{" "}
@@ -373,7 +373,7 @@ async function CourseContent({ params }: CoursePageProps) {
 
 export default function CoursePage({ params }: CoursePageProps) {
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10 sm:py-14">
+    <main className="min-h-screen bg-usted-cream px-4 py-10 sm:py-14">
       <Suspense
         fallback={
           <p className="mx-auto max-w-5xl rounded-lg bg-white p-6 text-gray-600">

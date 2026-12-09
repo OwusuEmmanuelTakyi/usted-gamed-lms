@@ -80,7 +80,7 @@ async function CourseCatalog() {
         <li key={course.id}>
           <Link
             href={`/courses/${course.id}`}
-            className="flex min-h-full flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm motion-safe:transition hover:border-blue-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="flex min-h-full flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-sm motion-safe:transition hover:border-usted-burgundy/30 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-lg font-semibold text-gray-900">
@@ -109,7 +109,7 @@ async function CourseCatalog() {
 export default function CoursesPage() {
   return (
     <>
-      <main className="min-h-screen bg-gray-50 px-4 py-10 pb-28 sm:py-14 sm:pb-28">
+      <main className="min-h-screen bg-usted-cream px-4 py-10 pb-28 sm:py-14 sm:pb-28">
         <div className="mx-auto max-w-6xl">
           <header className="mb-8">
             <h1 className="text-3xl font-bold text-gray-900">Course catalog</h1>

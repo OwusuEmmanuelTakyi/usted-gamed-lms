@@ -39,7 +39,7 @@ export default function CoursePublishForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending
           ? "Updating..."
