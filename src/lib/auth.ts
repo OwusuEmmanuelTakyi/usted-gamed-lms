@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/src/lib/supabase/server";
 
@@ -15,6 +16,7 @@ function isUserRole(role: unknown): role is UserRole {
 
 // Get the verified user and their role from the profiles table.
 export async function getCurrentUserWithRole(): Promise<UserWithRole | null> {
+  await io();
   const supabase = await createClient();
   const {
     data: { user },

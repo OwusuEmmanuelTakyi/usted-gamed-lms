@@ -145,26 +145,34 @@ async function LessonContent({ params }: LessonPageProps) {
   const nextLesson = orderedLessons[lessonIndex + 1];
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-8 pb-28 sm:py-12 sm:pb-28">
+    <main className="min-h-screen bg-usted-cream px-4 py-8 pb-28 sm:py-12 sm:pb-28">
       <article className="mx-auto max-w-3xl">
         <Link
           href={`/courses/${courseId}`}
-          className="inline-flex min-h-11 items-center font-medium text-blue-700 underline"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-usted-burgundy underline decoration-usted-burgundy/30 underline-offset-4 transition-colors hover:text-usted-burgundy-deep"
         >
+          <span aria-hidden="true">←</span>
           {course.title}
         </Link>
 
-        <header className="mt-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-          <p className="text-sm font-medium text-gray-600">
-            {courseModule.title}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold text-gray-900">
+        <header className="mt-4 overflow-hidden rounded-3xl border border-usted-burgundy/10 bg-white shadow-sm">
+          <div className="h-2 bg-gradient-to-r from-usted-burgundy via-usted-burgundy to-usted-gold" />
+          <div className="p-6 sm:p-8">
+            <p className="inline-flex rounded-full bg-usted-cream px-3 py-1 text-sm font-bold text-usted-burgundy">
+              {courseModule.title}
+            </p>
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-usted-charcoal sm:text-4xl">
             {lesson.title}
-          </h1>
+            </h1>
+            <p className="mt-3 max-w-2xl leading-7 text-gray-600">
+              Take your time with this lesson. Read, reflect, and ask for help
+              whenever you need it.
+            </p>
+          </div>
         </header>
 
         {youtubeVideoId && (
-          <div className="relative mt-6 aspect-video overflow-hidden rounded-xl bg-black">
+          <div className="relative mt-6 aspect-video overflow-hidden rounded-3xl bg-black shadow-lg ring-1 ring-black/10">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}`}
               title={`Video for ${lesson.title}`}
@@ -182,16 +190,28 @@ async function LessonContent({ params }: LessonPageProps) {
               href={externalVideoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center rounded-lg border border-gray-300 bg-white px-5 py-3 font-semibold text-blue-700 hover:bg-gray-50"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-usted-burgundy/20 bg-white px-5 py-3 font-bold text-usted-burgundy shadow-sm transition-colors hover:bg-usted-cream"
             >
-              Open video
+              Watch lesson video <span aria-hidden="true">↗</span>
             </a>
           </p>
         )}
 
-        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-lg font-semibold text-gray-900">Lesson content</h2>
-          <div className="mt-4 whitespace-pre-wrap leading-7 text-gray-700">
+        <section className="mt-6 rounded-3xl border border-usted-burgundy/10 bg-white p-6 shadow-sm sm:p-8">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-usted-cream text-xl">
+              📖
+            </span>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-usted-burgundy">
+                Learn at your pace
+              </p>
+              <h2 className="mt-0.5 text-xl font-bold text-usted-charcoal">
+                Lesson notes
+              </h2>
+            </div>
+          </div>
+          <div className="mt-5 whitespace-pre-wrap leading-8 text-gray-700">
             {lesson.content || "No written content for this lesson yet."}
           </div>
         </section>

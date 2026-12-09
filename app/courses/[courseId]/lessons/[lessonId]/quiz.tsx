@@ -56,19 +56,22 @@ function QuizResultCard({
 
   return (
     <div className="space-y-4">
-      <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-5">
-        <h3 className="text-xl font-bold text-blue-950">
+      <section className="space-y-3 rounded-3xl border border-usted-burgundy/10 bg-gradient-to-br from-amber-50 via-white to-usted-cream p-5 sm:p-6">
+        <p className="text-sm font-bold uppercase tracking-wider text-usted-burgundy">
+          Your progress
+        </p>
+        <h3 className="text-2xl font-bold text-usted-charcoal">
           Score: {result.score}/{result.total}
         </h3>
-        <p className="font-semibold text-blue-900">
+        <p className="font-semibold text-usted-charcoal">
           {result.perfect
-            ? "🎯 Perfect score!"
+            ? "🎯 Outstanding work — a perfect score!"
             : result.passed
-              ? "✅ You passed!"
-              : "Not yet - review the lesson and try again 💪"}
+              ? "✅ You did it! Your effort is paying off."
+              : "Every attempt helps you grow. Review the lesson and give it another go 💪"}
         </p>
         {result.xp_gained > 0 && (
-          <p className="text-2xl font-extrabold text-green-800">
+          <p className="inline-flex rounded-full bg-green-100 px-4 py-2 text-xl font-extrabold text-green-900">
             +{result.xp_gained} XP
           </p>
         )}
@@ -76,7 +79,7 @@ function QuizResultCard({
           🔥 {result.streak}-day streak
         </p>
         {result.leveled_up && (
-          <p className="rounded-lg bg-yellow-100 p-3 font-semibold text-yellow-950">
+          <p className="rounded-2xl bg-yellow-100 p-4 font-semibold text-yellow-950">
             ⬆️ Level up! You are now level {result.level}:{" "}
             {levelTitle(result.level)}
           </p>
@@ -121,7 +124,7 @@ function QuizResultCard({
           return (
             <li
               key={question.id}
-              className="rounded-xl border border-gray-200 bg-white p-4"
+              className="rounded-2xl border border-usted-burgundy/10 bg-white p-4"
             >
               <div className="flex items-start gap-3">
                 <span
@@ -164,15 +167,21 @@ function QuizAttempt({
   );
 
   return (
-    <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <header className="mb-5">
-        <h2 className="text-xl font-bold text-gray-900">Quick quiz 🧠</h2>
+    <section className="mt-6 rounded-3xl border border-usted-burgundy/10 bg-white p-5 shadow-sm sm:p-7">
+      <header className="mb-6">
+        <p className="text-sm font-bold uppercase tracking-wider text-usted-burgundy">
+          A chance to practise
+        </p>
+        <h2 className="mt-1 text-2xl font-bold text-usted-charcoal">
+          Quick quiz 🧠
+        </h2>
         <p className="mt-2 text-sm leading-6 text-gray-600">
-          Pass with 60% for +20 XP. A perfect score gives +10 more!
+          Take a breath and do your best. Pass with 60% for +20 XP, and earn
+          +10 more for a perfect score.
         </p>
         {bestScore !== null && (
-          <p className="mt-2 text-sm font-medium text-blue-800">
-            Your best: {bestScore}/{questions.length}
+          <p className="mt-4 inline-flex rounded-full bg-usted-cream px-3 py-2 text-sm font-semibold text-usted-burgundy">
+            Your best so far: {bestScore}/{questions.length}
           </p>
         )}
       </header>
@@ -183,7 +192,7 @@ function QuizAttempt({
           <button
             type="button"
             onClick={onTryAgain}
-            className="min-h-12 rounded-lg border border-blue-700 px-5 py-3 font-semibold text-blue-800 hover:bg-blue-50"
+            className="min-h-12 rounded-xl border border-usted-burgundy px-5 py-3 font-bold text-usted-burgundy transition-colors hover:bg-usted-cream"
           >
             Try again
           </button>
@@ -196,10 +205,13 @@ function QuizAttempt({
           {questions.map((question, questionIndex) => (
             <fieldset
               key={question.id}
-              className="space-y-2 rounded-xl border border-gray-200 p-4"
+              className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50/60 p-4 sm:p-5"
             >
-              <legend className="px-1 font-semibold text-gray-900">
-                {questionIndex + 1}. {question.prompt}
+              <legend className="px-1 font-semibold leading-6 text-usted-charcoal">
+                <span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-usted-cream text-xs font-bold text-usted-burgundy">
+                  {questionIndex + 1}
+                </span>
+                {question.prompt}
               </legend>
               <div className="space-y-2">
                 {question.options.map((option, optionIndex) => {
@@ -209,7 +221,11 @@ function QuizAttempt({
                     <label
                       key={inputId}
                       htmlFor={inputId}
-                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-gray-200 px-3 py-2 text-gray-800 hover:bg-gray-50"
+                      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-gray-800 transition-colors ${
+                        answers[question.id] === String(optionIndex)
+                          ? "border-usted-burgundy bg-usted-cream ring-2 ring-usted-burgundy/10"
+                          : "border-gray-200 bg-white hover:border-usted-burgundy/30 hover:bg-usted-cream/60"
+                      }`}
                     >
                       <input
                         id={inputId}
@@ -224,7 +240,7 @@ function QuizAttempt({
                           }))
                         }
                         disabled={pending}
-                        className="h-4 w-4 shrink-0 accent-blue-700"
+                        className="h-4 w-4 shrink-0 accent-usted-burgundy"
                       />
                       <span>{option}</span>
                     </label>
@@ -235,7 +251,7 @@ function QuizAttempt({
           ))}
 
           {state?.error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800">
               {state.error}
             </p>
           )}
@@ -243,7 +259,7 @@ function QuizAttempt({
           <button
             type="submit"
             disabled={!allAnswered || pending}
-            className="min-h-12 w-full rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="min-h-12 w-full rounded-xl bg-usted-burgundy px-5 py-3 font-bold text-white shadow-sm transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pending ? "Checking..." : "Check my answers"}
           </button>
