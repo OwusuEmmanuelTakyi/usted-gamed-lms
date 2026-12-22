@@ -90,7 +90,7 @@ export default function AiQuizGenerator({
         </span>
         <div>
           <h3 className="font-bold text-usted-charcoal">AI question studio</h3>
-          <p className="mt-1 text-sm leading-6 text-gray-600">
+          <p className="mt-1 text-sm leading-6 text-stone-600">
             Get a first draft from your lesson. You stay in control: review,
             edit, and choose what to keep.
           </p>
@@ -130,7 +130,7 @@ export default function AiQuizGenerator({
         </p>
       )}
       {draftState?.remaining !== undefined && (
-        <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm">
+        <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-medium text-stone-700 shadow-sm">
           <span aria-hidden="true">🌱</span>
           {draftState.remaining}{" "}
           {draftState.remaining === 1 ? "AI generation" : "AI generations"}{" "}
@@ -142,7 +142,7 @@ export default function AiQuizGenerator({
         <div className="space-y-4">
           <p className="text-sm font-semibold text-usted-charcoal">
             Your draft questions
-            <span className="ml-2 font-normal text-gray-600">
+            <span className="ml-2 font-normal text-stone-600">
               ({selectedDrafts.length} of {drafts.length} selected)
             </span>
           </p>
@@ -152,7 +152,7 @@ export default function AiQuizGenerator({
               className={`space-y-3 rounded-2xl border bg-white p-4 shadow-sm transition-opacity sm:p-5 ${
                 draft.included
                   ? "border-usted-burgundy/15"
-                  : "border-gray-200 opacity-65"
+                  : "border-stone-200 opacity-65"
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -162,7 +162,7 @@ export default function AiQuizGenerator({
                   </span>
                   Question draft
                 </legend>
-                <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-gray-200 px-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-usted-cream">
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-stone-200 px-3 text-sm font-semibold text-stone-700 transition-colors hover:bg-usted-cream">
                   <input
                     type="checkbox"
                     checked={draft.included}
@@ -177,7 +177,7 @@ export default function AiQuizGenerator({
 
               <label
                 htmlFor={`ai-prompt-${lessonId}-${index}`}
-                className="block text-sm font-semibold text-gray-700"
+                className="block text-sm font-semibold text-stone-700"
               >
                 Question
               </label>
@@ -187,7 +187,7 @@ export default function AiQuizGenerator({
                 value={draft.prompt}
                 maxLength={300}
                 onChange={(event) => updatePrompt(index, event.target.value)}
-                className="min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-usted-burgundy focus:outline-none focus:ring-4 focus:ring-usted-burgundy/10"
+                className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900 shadow-sm focus:border-usted-burgundy focus:outline-none focus:ring-4 focus:ring-usted-burgundy/10"
               />
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -195,7 +195,7 @@ export default function AiQuizGenerator({
                   <div key={optionIndex}>
                     <label
                       htmlFor={`ai-option-${lessonId}-${index}-${optionIndex}`}
-                      className="mb-1 block text-sm font-semibold text-gray-700"
+                      className="mb-1 block text-sm font-semibold text-stone-700"
                     >
                       Option {answerLabels[optionIndex]}
                     </label>
@@ -207,14 +207,14 @@ export default function AiQuizGenerator({
                       onChange={(event) =>
                         updateOption(index, optionIndex, event.target.value)
                       }
-                      className="min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-gray-900 shadow-sm focus:border-usted-burgundy focus:outline-none focus:ring-4 focus:ring-usted-burgundy/10"
+                      className="min-h-12 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-stone-900 shadow-sm focus:border-usted-burgundy focus:outline-none focus:ring-4 focus:ring-usted-burgundy/10"
                     />
                   </div>
                 ))}
               </div>
 
               <fieldset>
-                <legend className="mb-2 text-sm font-semibold text-gray-700">
+                <legend className="mb-2 text-sm font-semibold text-stone-700">
                   Which option is correct?
                 </legend>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -225,7 +225,7 @@ export default function AiQuizGenerator({
                       className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
                         draft.correctIndex === optionIndex
                           ? "border-green-300 bg-green-50 text-green-900"
-                          : "border-gray-200 bg-white text-gray-700 hover:bg-usted-cream"
+                          : "border-stone-200 bg-white text-stone-700 hover:bg-usted-cream"
                       }`}
                     >
                       <input

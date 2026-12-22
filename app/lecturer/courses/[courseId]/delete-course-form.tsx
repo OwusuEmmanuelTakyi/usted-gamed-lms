@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { deleteCourse } from "@/app/lecturer/actions";
+import { Icon } from "@/src/components/ui/icons";
+import { buttonStyles, FormMessage } from "@/src/components/ui/ui";
 
 export default function DeleteCourseForm({
   courseId,
@@ -12,7 +14,8 @@ export default function DeleteCourseForm({
 
   return (
     <details>
-      <summary className="cursor-pointer text-sm font-medium text-red-700 underline">
+      <summary className={`${buttonStyles.danger} min-h-9 cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <Icon name="trash" className="h-4 w-4" />
         Delete
       </summary>
       <form action={formAction} className="mt-3 space-y-3">
@@ -20,17 +23,13 @@ export default function DeleteCourseForm({
         <p className="text-sm text-red-800">
           This cannot be undone. The course content will also be deleted.
         </p>
-        {state?.error && (
-          <p role="alert" className="text-sm text-red-700">
-            {state.error}
-          </p>
-        )}
+        <FormMessage error={state?.error} />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-red-700 px-4 py-2 font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className={buttonStyles.dangerSolid}
         >
-          {pending ? "Deleting..." : "Yes, delete"}
+          {pending ? "Deleting…" : "Yes, delete"}
         </button>
       </form>
     </details>

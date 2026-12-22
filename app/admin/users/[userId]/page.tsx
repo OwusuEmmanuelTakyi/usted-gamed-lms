@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import AdminNav from "@/src/components/AdminNav";
+import CopyButton from "@/src/components/ui/CopyButton";
+import { Icon } from "@/src/components/ui/icons";
+import {
+  Avatar,
+  Card,
+  PageSkeleton,
+  RoleBadge,
+  StatusPill,
+} from "@/src/components/ui/ui";
 import {
   levelFromXp,
   levelProgress,
@@ -10,6 +18,7 @@ import {
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import RoleForm from "../role-form";
+import { EnrollForm, UnenrollButton } from "./enrollment-forms";
 
 type UserDetailPageProps = {
   params: Promise<{ userId: string }>;
@@ -21,6 +30,7 @@ type UserProfile = {
   id: string;
   full_name: string | null;
   email: string | null;
+  student_id: string | null;
   role: UserRole;
   created_at: string;
 };
@@ -88,12 +98,6 @@ type CourseEnrollment = {
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const roleStyles: Record<UserRole, string> = {
-  student: "bg-usted-cream text-usted-burgundy ring-usted-burgundy/20",
-  lecturer: "bg-usted-gold/25 text-usted-charcoal ring-usted-gold",
-  admin: "bg-usted-burgundy text-white ring-usted-burgundy",
-};
-
 function formatDate(value: string): string {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) {
@@ -132,6 +136,7 @@ async function StudentDetails({ userId }: { userId: string }) {
     attemptsResult,
     earnedBadgesResult,
     activityResult,
+    allCoursesResult,
   ] = await Promise.all([
     supabase
       .from("student_stats")
@@ -162,6 +167,10 @@ async function StudentDetails({ userId }: { userId: string }) {
       .eq("student_id", userId)
       .order("created_at", { ascending: false })
       .limit(10),
+    supabase
+      .from("courses")
+      .select("id, title, is_published")
+      .order("title", { ascending: true }),
   ]);
 
   if (statsResult.error) {
@@ -182,6 +191,9 @@ async function StudentDetails({ userId }: { userId: string }) {
   if (activityResult.error) {
     throw new Error("Could not load recent activity. Please try again.");
   }
+  if (allCoursesResult.error) {
+    throw new Error("Could not load courses. Please try again.");
+  }
 
   const stats = statsResult.data as StudentStats | null;
   const enrollments = (enrollmentsResult.data ?? []) as Enrollment[];
@@ -189,6 +201,14 @@ async function StudentDetails({ userId }: { userId: string }) {
   const attempts = (attemptsResult.data ?? []) as QuizAttempt[];
   const earnedBadges = (earnedBadgesResult.data ?? []) as EarnedBadge[];
   const activity = (activityResult.data ?? []) as XpEvent[];
+  const enrolledCourseIds = new Set(
+    enrollments.map((enrollment) => enrollment.course_id),
+  );
+  const coursesToEnrol = (
+    (allCoursesResult.data ?? []) as Pick<Course, "id" | "title" | "is_published">[]
+  ).filter(
+    (course) => course.is_published && !enrolledCourseIds.has(course.id),
+  );
 
   const courseIds = [...new Set(enrollments.map((enrollment) => enrollment.course_id))];
   let courses: Course[] = [];
@@ -302,11 +322,11 @@ async function StudentDetails({ userId }: { userId: string }) {
     <div className="space-y-6">
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-usted-burgundy/10 bg-white p-5 shadow-sm">
-          <p className="text-sm font-semibold text-gray-600">Learning level</p>
+          <p className="text-sm font-semibold text-stone-600">Learning level</p>
           <p className="mt-2 text-2xl font-bold text-usted-charcoal">
             Level {level} · {levelTitle(level)}
           </p>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-stone-600">
             {totalXp.toLocaleString()} total XP
           </p>
           <div
@@ -315,23 +335,23 @@ async function StudentDetails({ userId }: { userId: string }) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progress.percent}
-            className="mt-4 h-3 overflow-hidden rounded-full bg-gray-100"
+            className="mt-4 h-3 overflow-hidden rounded-full bg-stone-100"
           >
             <div
               className="h-full rounded-full bg-usted-gold"
               style={{ width: `${progress.percent}%` }}
             />
           </div>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-stone-600">
             {progress.xpToNext.toLocaleString()} XP to level {level + 1}
           </p>
         </div>
         <div className="flex flex-col justify-center rounded-2xl border border-usted-burgundy/10 bg-white p-5 shadow-sm">
-          <p className="text-sm font-semibold text-gray-600">Current streak</p>
+          <p className="text-sm font-semibold text-stone-600">Current streak</p>
           <p className="mt-2 text-3xl font-bold text-usted-burgundy">
             {stats?.current_streak ?? 0} days
           </p>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-stone-600">
             Consecutive learning days recorded
           </p>
         </div>
@@ -339,16 +359,17 @@ async function StudentDetails({ userId }: { userId: string }) {
 
       <section
         aria-labelledby="student-courses-heading"
-        className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(48,45,49,0.04)] sm:p-6"
       >
         <h2
           id="student-courses-heading"
-          className="text-xl font-bold text-usted-charcoal"
+          className="text-base font-bold text-usted-charcoal"
         >
           Courses
         </h2>
+        <EnrollForm studentId={userId} courses={coursesToEnrol} />
         {enrollments.length === 0 ? (
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-stone-600">
             This student is not enrolled in any courses yet.
           </p>
         ) : (
@@ -371,18 +392,25 @@ async function StudentDetails({ userId }: { userId: string }) {
               return (
                 <li
                   key={course.id}
-                  className="rounded-xl border border-gray-200 p-4"
+                  className="rounded-xl border border-stone-200 p-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="font-bold text-usted-charcoal">
                       {course.title}
                     </h3>
-                    <span className="text-sm text-gray-600">
-                      Enrolled {formatDate(enrollment.enrolled_at)}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-stone-600">
+                        Enrolled {formatDate(enrollment.enrolled_at)}
+                      </span>
+                      <UnenrollButton
+                        studentId={userId}
+                        courseId={course.id}
+                        courseTitle={course.title}
+                      />
+                    </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-3 text-sm">
-                    <span className="font-medium text-gray-700">
+                    <span className="font-medium text-stone-700">
                       {counts.done} of {counts.total} lessons
                     </span>
                     <span className="font-semibold text-usted-burgundy">
@@ -395,7 +423,7 @@ async function StudentDetails({ userId }: { userId: string }) {
                     aria-valuemin={0}
                     aria-valuemax={counts.total}
                     aria-valuenow={counts.done}
-                    className="mt-2 h-2.5 overflow-hidden rounded-full bg-gray-100"
+                    className="mt-2 h-2.5 overflow-hidden rounded-full bg-stone-100"
                   >
                     <div
                       className="h-full rounded-full bg-usted-burgundy"
@@ -411,11 +439,11 @@ async function StudentDetails({ userId }: { userId: string }) {
 
       <section
         aria-labelledby="quiz-results-heading"
-        className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(48,45,49,0.04)] sm:p-6"
       >
         <h2
           id="quiz-results-heading"
-          className="text-xl font-bold text-usted-charcoal"
+          className="text-base font-bold text-usted-charcoal"
         >
           Quiz results
         </h2>
@@ -424,13 +452,13 @@ async function StudentDetails({ userId }: { userId: string }) {
             <p className="text-2xl font-bold tabular-nums text-usted-burgundy">
               {attempts.length}
             </p>
-            <p className="mt-1 text-sm text-gray-600">Attempts</p>
+            <p className="mt-1 text-sm text-stone-600">Attempts</p>
           </div>
           <div className="rounded-xl bg-usted-cream p-4">
             <p className="text-2xl font-bold tabular-nums text-usted-burgundy">
               {averageBestScore === null ? "–" : `${averageBestScore}%`}
             </p>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-stone-600">
               Average best score per lesson
             </p>
           </div>
@@ -439,16 +467,16 @@ async function StudentDetails({ userId }: { userId: string }) {
 
       <section
         aria-labelledby="earned-badges-heading"
-        className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(48,45,49,0.04)] sm:p-6"
       >
         <h2
           id="earned-badges-heading"
-          className="text-xl font-bold text-usted-charcoal"
+          className="text-base font-bold text-usted-charcoal"
         >
           Badges
         </h2>
         {earnedBadges.length === 0 ? (
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-stone-600">
             No badges earned yet.
           </p>
         ) : (
@@ -478,20 +506,20 @@ async function StudentDetails({ userId }: { userId: string }) {
 
       <section
         aria-labelledby="recent-activity-heading"
-        className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(48,45,49,0.04)] sm:p-6"
       >
         <h2
           id="recent-activity-heading"
-          className="text-xl font-bold text-usted-charcoal"
+          className="text-base font-bold text-usted-charcoal"
         >
           Recent activity
         </h2>
         {activity.length === 0 ? (
-          <p className="mt-3 text-sm text-gray-600">
+          <p className="mt-3 text-sm text-stone-600">
             No recent activity to show.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-gray-100">
+          <ul className="mt-3 divide-y divide-stone-100">
             {activity.map((event) => (
               <li
                 key={event.id}
@@ -501,7 +529,7 @@ async function StudentDetails({ userId }: { userId: string }) {
                   <p className="font-semibold text-usted-charcoal">
                     {activityLabel(event.action)}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-stone-600">
                     {formatDate(event.created_at)}
                   </p>
                 </div>
@@ -557,16 +585,16 @@ async function StaffCourses({ userId }: { userId: string }) {
   return (
     <section
       aria-labelledby="owned-courses-heading"
-      className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+      className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(48,45,49,0.04)] sm:p-6"
     >
       <h2
         id="owned-courses-heading"
-        className="text-xl font-bold text-usted-charcoal"
+        className="text-base font-bold text-usted-charcoal"
       >
         Courses
       </h2>
       {courses.length === 0 ? (
-        <p className="mt-3 text-sm text-gray-600">
+        <p className="mt-3 text-sm text-stone-600">
           This user does not own any courses.
         </p>
       ) : (
@@ -574,28 +602,22 @@ async function StaffCourses({ userId }: { userId: string }) {
           {courses.map((course) => (
             <li
               key={course.id}
-              className="flex flex-col gap-3 rounded-xl border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-xl border border-stone-200 p-4 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
                 <Link
                   href={`/lecturer/courses/${course.id}`}
-                  className="break-words font-bold text-usted-burgundy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                  className="wrap-break-word font-bold text-usted-burgundy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
                 >
                   {course.title}
                 </Link>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-stone-600">
                   {studentsByCourse.get(course.id)?.size ?? 0} students
                 </p>
               </div>
-              <span
-                className={`inline-flex min-h-8 w-fit items-center rounded-full px-3 py-1 text-xs font-bold ${
-                  course.is_published
-                    ? "bg-green-50 text-green-800"
-                    : "bg-usted-cream text-usted-charcoal"
-                }`}
-              >
+              <StatusPill tone={course.is_published ? "green" : "stone"}>
                 {course.is_published ? "Published" : "Draft"}
-              </span>
+              </StatusPill>
             </li>
           ))}
         </ul>
@@ -615,7 +637,7 @@ async function UserDetailContent({ params }: UserDetailPageProps) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, email, role, created_at")
+    .select("id, full_name, email, student_id, role, created_at")
     .eq("id", userId)
     .maybeSingle();
 
@@ -631,68 +653,117 @@ async function UserDetailContent({ params }: UserDetailPageProps) {
   const isCurrentAdmin = userId === admin.userId;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <AdminNav active="users" />
-
+    <div className="space-y-6">
       <Link
         href="/admin/users"
-        className="inline-flex min-h-11 items-center rounded-xl border border-usted-burgundy/20 bg-white px-4 py-2 text-sm font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+        className="-ml-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-sm font-semibold text-stone-600 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
       >
-        ← Back to users
+        <Icon name="arrowLeft" className="h-4 w-4" />
+        All users
       </Link>
 
-      <header className="flex flex-col gap-5 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="break-words text-2xl font-bold tracking-tight text-usted-charcoal sm:text-3xl">
-              {name}
-            </h1>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-bold capitalize ring-1 ring-inset ${roleStyles[profile.role]}`}
-            >
-              {profile.role}
-            </span>
-            {isCurrentAdmin && (
-              <span className="text-sm font-semibold text-gray-500">(you)</span>
-            )}
+      <Card as="div" className="p-5 sm:p-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <Avatar name={name} seed={profile.id} size="lg" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="wrap-break-word text-2xl font-bold tracking-tight text-usted-charcoal sm:text-3xl">
+                {name}
+              </h1>
+              <RoleBadge role={profile.role} />
+              {isCurrentAdmin && (
+                <span className="text-sm font-medium text-stone-500">(you)</span>
+              )}
+            </div>
+            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-stone-600">
+              <div className="flex min-w-0 items-center gap-2">
+                <dt>
+                  <Icon name="mail" className="h-4 w-4 text-stone-400" />
+                  <span className="sr-only">Email</span>
+                </dt>
+                <dd className="flex min-w-0 items-center gap-1">
+                  {profile.email ? (
+                    <>
+                      <a
+                        href={`mailto:${profile.email}`}
+                        className="truncate hover:text-usted-burgundy hover:underline"
+                      >
+                        {profile.email}
+                      </a>
+                      <CopyButton value={profile.email} label="email" />
+                    </>
+                  ) : (
+                    "No email on file"
+                  )}
+                </dd>
+              </div>
+              {profile.student_id && (
+                <div className="flex items-center gap-2">
+                  <dt>
+                    <Icon name="idCard" className="h-4 w-4 text-stone-400" />
+                    <span className="sr-only">Student ID</span>
+                  </dt>
+                  <dd className="flex items-center gap-1 font-mono">
+                    {profile.student_id}
+                    <CopyButton value={profile.student_id} label="student ID" />
+                  </dd>
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <dt>
+                  <Icon name="calendar" className="h-4 w-4 text-stone-400" />
+                  <span className="sr-only">Joined</span>
+                </dt>
+                <dd>Joined {formatDate(profile.created_at)}</dd>
+              </div>
+            </dl>
           </div>
-          <p className="mt-2 break-all text-sm text-gray-600">
-            {profile.email ?? "No email available"}
-          </p>
-          <p className="mt-1 text-sm text-gray-600">
-            Joined {formatDate(profile.created_at)}
-          </p>
         </div>
-        {!isCurrentAdmin && (
-          <RoleForm
-            userId={profile.id}
-            userName={name}
-            currentRole={profile.role}
-          />
-        )}
-      </header>
+      </Card>
 
-      {profile.role === "student" ? (
-        <StudentDetails userId={userId} />
-      ) : (
-        <StaffCourses userId={userId} />
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_19rem]">
+        <div className="min-w-0">
+          {profile.role === "student" ? (
+            <StudentDetails userId={userId} />
+          ) : (
+            <StaffCourses userId={userId} />
+          )}
+        </div>
+
+        <Card aria-labelledby="access-heading" className="p-5 lg:sticky lg:top-10">
+          <h2 id="access-heading" className="flex items-center gap-2 text-base font-bold text-usted-charcoal">
+            <Icon name="key" className="h-4 w-4 text-usted-burgundy" />
+            Access
+          </h2>
+          {isCurrentAdmin ? (
+            <p className="mt-2 text-sm text-stone-600">
+              You can’t change your own role. Ask another admin if you need
+              different access.
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 mb-4 text-sm text-stone-600">
+                Choose what {name} can do.
+                {profile.role === "lecturer" &&
+                  " Reassign their courses before making them a student."}
+              </p>
+              <RoleForm
+                userId={profile.id}
+                userName={name}
+                currentRole={profile.role}
+              />
+            </>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }
 
 export default function UserDetailPage({ params }: UserDetailPageProps) {
   return (
-    <main className="min-h-screen bg-usted-cream px-4 py-6 sm:py-10">
-      <Suspense
-        fallback={
-          <p className="mx-auto max-w-5xl rounded-2xl bg-white p-6 text-gray-600 shadow-sm">
-            Loading user profile...
-          </p>
-        }
-      >
-        <UserDetailContent params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<PageSkeleton label="Loading user profile" />}>
+      <UserDetailContent params={params} />
+    </Suspense>
   );
 }

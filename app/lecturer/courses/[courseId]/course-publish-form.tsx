@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { togglePublish } from "@/app/lecturer/actions";
+import { buttonStyles, FormMessage } from "@/src/components/ui/ui";
 
 type CoursePublishFormProps = {
   courseId: string;
@@ -15,34 +16,38 @@ export default function CoursePublishForm({
   const [state, formAction, pending] = useActionState(togglePublish, null);
 
   return (
-    <form action={formAction} className="space-y-3">
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        if (
+          isPublished &&
+          !window.confirm(
+            "Unpublish this course? Enrolled students won't be able to open it until you publish again.",
+          )
+        ) {
+          event.preventDefault();
+        }
+      }}
+      className="space-y-3"
+    >
       <input type="hidden" name="courseId" value={courseId} />
       <input
         type="hidden"
         name="publish"
         value={isPublished ? "false" : "true"}
       />
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-stone-600">
         This course is currently{" "}
         <strong>{isPublished ? "published" : "a draft"}</strong>.
       </p>
-      {state?.error && (
-        <p role="alert" className="text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-      {state?.success && (
-        <p role="status" className="text-sm text-green-700">
-          {state.success}
-        </p>
-      )}
+      <FormMessage error={state?.error} success={state?.success} />
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${isPublished ? buttonStyles.secondary : buttonStyles.primary} w-full`}
       >
         {pending
-          ? "Updating..."
+          ? "Updating…"
           : isPublished
             ? "Unpublish course"
             : "Publish course"}

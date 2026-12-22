@@ -2,20 +2,37 @@
 
 import { useActionState } from "react";
 import { setCoursePublished } from "@/app/admin/actions";
+import { buttonStyles, FormMessage } from "@/src/components/ui/ui";
 
 type PublishButtonProps = {
   courseId: string;
+  courseTitle: string;
   isPublished: boolean;
 };
 
 export default function PublishButton({
   courseId,
+  courseTitle,
   isPublished,
 }: PublishButtonProps) {
   const [state, formAction, pending] = useActionState(setCoursePublished, null);
 
   return (
-    <form action={formAction} className="space-y-2">
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        // Unpublishing hides the course from enrolled students: confirm first.
+        if (
+          isPublished &&
+          !window.confirm(
+            `Unpublish "${courseTitle}"? Students will no longer be able to open it.`,
+          )
+        ) {
+          event.preventDefault();
+        }
+      }}
+      className="space-y-2"
+    >
       <input type="hidden" name="courseId" value={courseId} />
       <input
         type="hidden"
@@ -25,20 +42,11 @@ export default function PublishButton({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-usted-burgundy px-4 py-2 text-sm font-bold text-white motion-safe:transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${isPublished ? buttonStyles.secondary : buttonStyles.primary} w-full`}
       >
-        {pending ? "Saving..." : isPublished ? "Unpublish" : "Publish"}
+        {pending ? "Saving…" : isPublished ? "Unpublish" : "Publish"}
       </button>
-      {state?.error && (
-        <p role="alert" className="text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-      {state?.success && (
-        <p role="status" className="text-sm text-green-700">
-          {state.success}
-        </p>
-      )}
+      <FormMessage error={state?.error} />
     </form>
   );
 }

@@ -1,79 +1,90 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { createCourse } from "@/app/lecturer/actions";
+import { Icon } from "@/src/components/ui/icons";
+import {
+  buttonStyles,
+  Card,
+  FormMessage,
+  inputStyles,
+} from "@/src/components/ui/ui";
+
+const TITLE_MAX = 120;
+const DESCRIPTION_MAX = 1000;
 
 // Keep course creation validation and submission on the server.
 export default function NewCourseForm() {
   const [state, formAction, pending] = useActionState(createCourse, null);
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
 
   return (
-    <section className="w-full max-w-sm rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-      <h1 className="text-2xl font-bold text-gray-900">Create a course</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        Add a title and an optional description for your course.
-      </p>
-
-      <form action={formAction} className="mt-6 space-y-4">
+    <Card as="div">
+      <form action={formAction} aria-busy={pending} className="space-y-5 p-5 sm:p-6">
         <div>
-          <label
-            htmlFor="title"
-            className="mb-1 block text-sm font-medium text-gray-700"
-          >
-            Course title
-          </label>
+          <div className="mb-1.5 flex items-baseline justify-between gap-2">
+            <label htmlFor="title" className="text-sm font-semibold text-usted-charcoal">
+              Course title
+            </label>
+            <span className="text-xs tabular-nums text-stone-500">
+              {title.length}/{TITLE_MAX}
+            </span>
+          </div>
           <input
             id="title"
             name="title"
             type="text"
             minLength={3}
-            maxLength={120}
+            maxLength={TITLE_MAX}
             required
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            disabled={pending}
+            placeholder="e.g. Introduction to Web Development"
+            className={inputStyles}
           />
         </div>
 
         <div>
-          <label
-            htmlFor="description"
-            className="mb-1 block text-sm font-medium text-gray-700"
-          >
-            Description <span className="font-normal">(optional)</span>
-          </label>
+          <div className="mb-1.5 flex items-baseline justify-between gap-2">
+            <label htmlFor="description" className="text-sm font-semibold text-usted-charcoal">
+              Description <span className="font-normal text-stone-500">(optional)</span>
+            </label>
+            <span className="text-xs tabular-nums text-stone-500">
+              {description.length}/{DESCRIPTION_MAX}
+            </span>
+          </div>
           <textarea
             id="description"
             name="description"
-            rows={4}
-            maxLength={1000}
-            className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
+            rows={5}
+            maxLength={DESCRIPTION_MAX}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            disabled={pending}
+            placeholder="What will students learn, and who is it for?"
+            aria-describedby="description-hint"
+            className={`${inputStyles} resize-y`}
           />
+          <p id="description-hint" className="mt-1.5 text-xs text-stone-500">
+            Students see this in the course catalogue before they enrol.
+          </p>
         </div>
 
-        {state?.error && (
-          <p
-            role="alert"
-            className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700"
-          >
-            {state.error}
-          </p>
-        )}
+        <FormMessage error={state?.error} />
 
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pending ? "Creating course..." : "Create course"}
-        </button>
+        <div className="flex flex-col-reverse gap-2 border-t border-stone-100 pt-5 sm:flex-row sm:justify-end">
+          <Link href="/lecturer" className={buttonStyles.ghost}>
+            Cancel
+          </Link>
+          <button type="submit" disabled={pending} className={buttonStyles.primary}>
+            <Icon name="plus" className="h-4 w-4" />
+            {pending ? "Creating course…" : "Create course"}
+          </button>
+        </div>
       </form>
-
-      <Link
-        href="/lecturer"
-        className="mt-5 inline-block text-sm font-medium text-usted-burgundy underline"
-      >
-        Back to my courses
-      </Link>
-    </section>
+    </Card>
   );
 }

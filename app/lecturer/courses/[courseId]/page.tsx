@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Icon } from "@/src/components/ui/icons";
+import {
+  buttonStyles,
+  Card,
+  EmptyState,
+  PageHeader,
+  PageSkeleton,
+  StatusPill,
+} from "@/src/components/ui/ui";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import CourseEditForm from "./course-edit-form";
@@ -122,221 +131,279 @@ async function CourseContent({ params }: CoursePageProps) {
     ]),
   );
 
+  const totalQuestions = quizQuestions.length;
+  const checklist = [
+    { done: modules.length > 0, text: "At least one module" },
+    { done: lessons.length > 0, text: "At least one lesson" },
+    { done: Boolean(course.description?.trim()), text: "A course description" },
+    { done: totalQuestions > 0, text: "A quiz to practise with (optional)" },
+  ];
+
   return (
-    <div className="mx-auto max-w-5xl">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            href="/lecturer"
-            className="text-sm font-medium text-usted-burgundy underline"
-          >
-            Back to my courses
-          </Link>
-          <h1 className="mt-3 text-3xl font-bold text-gray-900">
-            {course.title}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Course editor"
+        title={course.title}
+        back={{ href: "/lecturer", label: "My courses" }}
+        description={
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <StatusPill tone={course.is_published ? "green" : "amber"}>
+              {course.is_published ? "Published" : "Draft · only you can see it"}
+            </StatusPill>
+            <span>
+              {modules.length} {modules.length === 1 ? "module" : "modules"} ·{" "}
+              {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} ·{" "}
+              {totalQuestions} quiz {totalQuestions === 1 ? "question" : "questions"}
+            </span>
+          </span>
+        }
+        actions={
           <Link
             href={`/lecturer/courses/${courseId}/students`}
-            className="inline-flex min-h-11 items-center rounded-xl border border-usted-burgundy/20 px-4 py-2 text-sm font-semibold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+            className={buttonStyles.secondary}
           >
-            View students
+            <Icon name="users" className="h-4 w-4" />
+            Students
           </Link>
-          <span
-            className={`rounded-full px-3 py-1 text-sm font-semibold ${
-              course.is_published
-                ? "bg-green-100 text-green-800"
-                : "bg-gray-100 text-gray-700"
-            }`}
-          >
-            {course.is_published ? "Published" : "Draft"}
-          </span>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <section className="space-y-6">
-          {modules.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-gray-300 bg-white p-6 text-gray-600">
-              No modules yet. Add a module to start building this course.
-            </p>
-          ) : (
-            modules.map((module) => {
-              const moduleLessons = lessons.filter(
-                (lesson) => lesson.module_id === module.id,
-              );
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <section aria-labelledby="outline-heading" className="space-y-4">
+          <h2 id="outline-heading" className="text-lg font-bold text-usted-charcoal">
+            Course outline
+          </h2>
 
-              return (
-                <article
-                  key={module.id}
-                  className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
-                >
-                  <header className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                        Module {module.position}
+          {modules.length === 0 && (
+            <Card as="div">
+              <EmptyState
+                icon="layers"
+                title="No modules yet"
+                description="Modules are the chapters of your course. Add the first one below, then put lessons inside it."
+              />
+            </Card>
+          )}
+
+          {modules.map((module, moduleIndex) => {
+            const moduleLessons = lessons.filter(
+              (lesson) => lesson.module_id === module.id,
+            );
+
+            return (
+              <Card key={module.id} as="article" aria-labelledby={`module-${module.id}`}>
+                <header className="flex items-start justify-between gap-3 border-b border-stone-100 px-5 py-4">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-usted-burgundy/10 text-sm font-bold text-usted-burgundy">
+                      {moduleIndex + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                        Module {moduleIndex + 1} · {moduleLessons.length}{" "}
+                        {moduleLessons.length === 1 ? "lesson" : "lessons"}
                       </p>
-                      <h2 className="mt-1 text-xl font-semibold text-gray-900">
+                      <h3
+                        id={`module-${module.id}`}
+                        className="wrap-break-word text-base font-bold text-usted-charcoal"
+                      >
                         {module.title}
-                      </h2>
+                      </h3>
                     </div>
-                    <DeleteModuleForm
-                      moduleId={module.id}
-                      courseId={courseId}
-                    />
-                  </header>
+                  </div>
+                  <DeleteModuleForm moduleId={module.id} courseId={courseId} />
+                </header>
 
-                  {moduleLessons.length === 0 ? (
-                    <p className="mt-5 text-sm text-gray-600">
-                      No lessons in this module yet.
-                    </p>
-                  ) : (
-                    <ol className="mt-5 space-y-3">
-                      {moduleLessons.map((lesson) => {
-                        const lessonQuestions =
-                          questionsByLesson.get(lesson.id) ?? [];
+                {moduleLessons.length === 0 ? (
+                  <p className="px-5 py-4 text-sm text-stone-600">
+                    No lessons yet. Add one below.
+                  </p>
+                ) : (
+                  <ol className="divide-y divide-stone-100">
+                    {moduleLessons.map((lesson, lessonIndex) => {
+                      const lessonQuestions = questionsByLesson.get(lesson.id) ?? [];
 
-                        return (
-                          <li
-                            key={lesson.id}
-                            className="rounded-lg border border-gray-200 p-4"
-                          >
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div>
-                                <p className="text-xs font-medium text-gray-500">
-                                  Lesson {lesson.position}
-                                </p>
-                                <h3 className="font-medium text-gray-900">
+                      return (
+                        <li key={lesson.id} className="px-5 py-4">
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div className="flex min-w-0 items-start gap-3">
+                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-stone-100 text-xs font-bold text-stone-600">
+                                {lessonIndex + 1}
+                              </span>
+                              <div className="min-w-0">
+                                <h4 className="wrap-break-word font-semibold text-usted-charcoal">
                                   {lesson.title}
-                                </h3>
-                              </div>
-                              <div className="flex items-center gap-3">
-                                <details>
-                                  <summary className="cursor-pointer text-sm font-medium text-usted-burgundy underline">
-                                    Edit
-                                  </summary>
-                                  <div className="mt-3 w-full min-w-64 rounded-lg border border-gray-200 bg-usted-cream p-4 sm:min-w-80">
-                                    <UpdateLessonForm
-                                      lessonId={lesson.id}
-                                      courseId={courseId}
-                                      title={lesson.title}
-                                      content={lesson.content ?? ""}
-                                      videoUrl={lesson.video_url ?? ""}
-                                    />
-                                  </div>
-                                </details>
-                                <DeleteLessonForm
-                                  lessonId={lesson.id}
-                                  courseId={courseId}
-                                />
+                                </h4>
+                                <p className="mt-1 flex flex-wrap gap-1.5">
+                                  {lesson.video_url && (
+                                    <StatusPill tone="stone">Video</StatusPill>
+                                  )}
+                                  {lesson.content?.trim() && (
+                                    <StatusPill tone="stone">Notes</StatusPill>
+                                  )}
+                                  <StatusPill tone={lessonQuestions.length > 0 ? "green" : "amber"}>
+                                    {lessonQuestions.length > 0
+                                      ? `Quiz · ${lessonQuestions.length}`
+                                      : "No quiz"}
+                                  </StatusPill>
+                                </p>
                               </div>
                             </div>
+                            <div className="flex items-center gap-1">
+                              <details className="group/edit relative">
+                                <summary className={`${buttonStyles.ghost} min-h-9 cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+                                  <Icon name="pencil" className="h-4 w-4" />
+                                  Edit
+                                </summary>
+                                <div className="absolute right-0 z-20 mt-2 w-[min(28rem,calc(100vw-3rem))] rounded-xl border border-stone-200 bg-white p-4 shadow-lg">
+                                  <UpdateLessonForm
+                                    lessonId={lesson.id}
+                                    courseId={courseId}
+                                    title={lesson.title}
+                                    content={lesson.content ?? ""}
+                                    videoUrl={lesson.video_url ?? ""}
+                                  />
+                                </div>
+                              </details>
+                              <DeleteLessonForm lessonId={lesson.id} courseId={courseId} />
+                            </div>
+                          </div>
 
-                            <details className="mt-4 border-t border-gray-200 pt-3">
-                              <summary className="flex min-h-11 cursor-pointer items-center font-medium text-usted-burgundy">
-                                Quiz ({lessonQuestions.length} questions)
-                              </summary>
-                              <div className="mt-3 space-y-4">
-                                {lessonQuestions.length === 0 ? (
-                                  <p className="text-sm text-gray-600">
-                                    No quiz questions yet.
-                                  </p>
-                                ) : (
-                                  <ol className="space-y-3">
-                                    {lessonQuestions.map((question) => {
-                                      const correctIndex =
-                                        correctIndexByQuestion.get(question.id);
+                          <details className="group/quiz mt-3 rounded-xl border border-stone-200 open:bg-stone-50/60">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold text-stone-700 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy [&::-webkit-details-marker]:hidden">
+                              <span className="flex items-center gap-2">
+                                <Icon name="sparkles" className="h-4 w-4 text-usted-burgundy" />
+                                Quiz questions ({lessonQuestions.length}/10)
+                              </span>
+                              <Icon
+                                name="chevronRight"
+                                className="h-4 w-4 text-stone-400 motion-safe:transition-transform group-open/quiz:rotate-90"
+                              />
+                            </summary>
+                            <div className="space-y-4 px-3 pb-4">
+                              {lessonQuestions.length === 0 ? (
+                                <p className="text-sm text-stone-600">
+                                  No questions yet. Write one below or let AI draft some.
+                                </p>
+                              ) : (
+                                <ol className="space-y-3">
+                                  {lessonQuestions.map((question, questionIndex) => {
+                                    const correctIndex = correctIndexByQuestion.get(question.id);
 
-                                      return (
-                                        <li
-                                          key={question.id}
-                                          className="rounded-lg border border-gray-200 bg-usted-cream p-4"
-                                        >
-                                          <p className="font-medium text-gray-900">
-                                            {question.position}.{" "}
-                                            {question.prompt}
+                                    return (
+                                      <li
+                                        key={question.id}
+                                        className="rounded-xl border border-stone-200 bg-white p-4"
+                                      >
+                                        <div className="flex items-start justify-between gap-3">
+                                          <p className="font-medium text-usted-charcoal">
+                                            {questionIndex + 1}. {question.prompt}
                                           </p>
-                                          <ul className="mt-3 space-y-2">
-                                            {question.options.map(
-                                              (option, optionIndex) => {
-                                                const isCorrect =
-                                                  optionIndex === correctIndex;
-
-                                                return (
-                                                  <li
-                                                    key={`${question.id}-${optionIndex}`}
-                                                    className={`flex min-h-9 items-center gap-2 text-sm text-gray-700 ${
-                                                      isCorrect
-                                                        ? "font-bold text-green-800"
-                                                        : ""
-                                                    }`}
-                                                  >
-                                                    <span
-                                                      className="w-5 shrink-0"
-                                                      aria-hidden="true"
-                                                    >
-                                                      {isCorrect ? "✓" : ""}
-                                                    </span>
-                                                    {option}
-                                                  </li>
-                                                );
-                                              },
-                                            )}
-                                          </ul>
                                           <DeleteQuestionButton
                                             questionId={question.id}
                                             courseId={courseId}
                                           />
-                                        </li>
-                                      );
-                                    })}
-                                  </ol>
-                                )}
+                                        </div>
+                                        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                                          {question.options.map((option, optionIndex) => {
+                                            const isCorrect = optionIndex === correctIndex;
+                                            return (
+                                              <li
+                                                key={`${question.id}-${optionIndex}`}
+                                                className={`flex min-h-9 items-center gap-2 rounded-lg px-3 py-1.5 text-sm ${
+                                                  isCorrect
+                                                    ? "bg-emerald-50 font-semibold text-emerald-800 ring-1 ring-emerald-200"
+                                                    : "bg-stone-50 text-stone-700"
+                                                }`}
+                                              >
+                                                {isCorrect ? (
+                                                  <Icon name="check" className="h-4 w-4" label="Correct answer" />
+                                                ) : (
+                                                  <span className="w-4" aria-hidden="true" />
+                                                )}
+                                                {option}
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      </li>
+                                    );
+                                  })}
+                                </ol>
+                              )}
 
-                                <AiQuizGenerator
-                                  lessonId={lesson.id}
-                                  courseId={courseId}
-                                />
+                              <AiQuizGenerator lessonId={lesson.id} courseId={courseId} />
 
-                                {lessonQuestions.length >= 10 ? (
-                                  <p className="text-sm font-medium text-gray-600">
-                                    Maximum of 10 questions reached
-                                  </p>
-                                ) : (
-                                  <AddQuestionForm
-                                    lessonId={lesson.id}
-                                    courseId={courseId}
-                                  />
-                                )}
-                              </div>
-                            </details>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
+                              {lessonQuestions.length >= 10 ? (
+                                <p className="text-sm font-medium text-stone-600">
+                                  This lesson has the maximum of 10 questions.
+                                </p>
+                              ) : (
+                                <AddQuestionForm lessonId={lesson.id} courseId={courseId} />
+                              )}
+                            </div>
+                          </details>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
 
-                  <div className="mt-5 border-t border-gray-200 pt-5">
-                    <AddLessonForm
-                      moduleId={module.id}
-                      courseId={courseId}
-                    />
+                <details className="group/add border-t border-stone-100">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 text-sm font-semibold text-usted-burgundy hover:bg-usted-burgundy/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-usted-burgundy [&::-webkit-details-marker]:hidden">
+                    <Icon name="plus" className="h-4 w-4 motion-safe:transition-transform group-open/add:rotate-45" />
+                    Add a lesson to this module
+                  </summary>
+                  <div className="px-5 pb-5">
+                    <AddLessonForm moduleId={module.id} courseId={courseId} />
                   </div>
-                </article>
-              );
-            })
-          )}
+                </details>
+              </Card>
+            );
+          })}
 
-          <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-            <h2 className="text-lg font-semibold text-gray-900">Add a module</h2>
+          <section
+            aria-labelledby="add-module-heading"
+            className="rounded-2xl border-2 border-dashed border-stone-300 bg-white/60 p-5"
+          >
+            <h2 id="add-module-heading" className="flex items-center gap-2 font-bold text-usted-charcoal">
+              <Icon name="layers" className="h-5 w-5 text-usted-burgundy" />
+              Add a module
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">
+              Group related lessons together, like a chapter in a book.
+            </p>
             <AddModuleForm courseId={courseId} />
           </section>
         </section>
 
-        <aside className="space-y-6">
-          <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">
+        <aside className="space-y-4 lg:sticky lg:top-10">
+          <Card aria-labelledby="publish-heading" className="p-5">
+            <h2 id="publish-heading" className="font-bold text-usted-charcoal">
+              Publishing
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {checklist.map((item) => (
+                <li key={item.text} className="flex items-center gap-2 text-sm">
+                  <span
+                    className={`grid h-5 w-5 place-items-center rounded-full ${
+                      item.done ? "bg-emerald-600 text-white" : "border border-stone-300 text-transparent"
+                    }`}
+                  >
+                    <Icon name="check" className="h-3 w-3" />
+                  </span>
+                  <span className={item.done ? "text-stone-700" : "text-stone-500"}>
+                    {item.text}
+                    <span className="sr-only">{item.done ? " (done)" : " (not yet)"}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4">
+              <CoursePublishForm courseId={courseId} isPublished={course.is_published} />
+            </div>
+          </Card>
+
+          <Card aria-labelledby="details-heading" className="p-5">
+            <h2 id="details-heading" className="mb-3 font-bold text-usted-charcoal">
               Course details
             </h2>
             <CourseEditForm
@@ -344,24 +411,17 @@ async function CourseContent({ params }: CoursePageProps) {
               title={course.title}
               description={course.description ?? ""}
             />
-          </section>
+          </Card>
 
-          <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">
-              Publishing
+          <section
+            aria-labelledby="danger-heading"
+            className="rounded-2xl border border-red-200 bg-red-50/40 p-5"
+          >
+            <h2 id="danger-heading" className="font-bold text-red-800">
+              Danger zone
             </h2>
-            <CoursePublishForm
-              courseId={courseId}
-              isPublished={course.is_published}
-            />
-          </section>
-
-          <section className="rounded-xl border border-red-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-2 text-lg font-semibold text-red-800">
-              Delete course
-            </h2>
-            <p className="mb-4 text-sm text-gray-600">
-              Deleting this course also removes its modules and lessons.
+            <p className="mt-1 mb-3 text-sm text-stone-600">
+              Deleting removes every module, lesson and quiz in this course.
             </p>
             <DeleteCourseForm courseId={courseId} />
           </section>
@@ -373,16 +433,8 @@ async function CourseContent({ params }: CoursePageProps) {
 
 export default function CoursePage({ params }: CoursePageProps) {
   return (
-    <main className="min-h-screen bg-usted-cream px-4 py-10 sm:py-14">
-      <Suspense
-        fallback={
-          <p className="mx-auto max-w-5xl rounded-lg bg-white p-6 text-gray-600">
-            Loading course...
-          </p>
-        }
-      >
-        <CourseContent params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<PageSkeleton label="Loading the course editor" />}>
+      <CourseContent params={params} />
+    </Suspense>
   );
 }

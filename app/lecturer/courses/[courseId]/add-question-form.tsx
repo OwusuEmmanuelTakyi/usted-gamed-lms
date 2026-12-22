@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { addQuizQuestion } from "@/app/lecturer/quiz-actions";
+import { buttonStyles, FormMessage, inputStyles } from "@/src/components/ui/ui";
 
 type AddQuestionFormProps = {
   lessonId: string;
@@ -27,7 +28,7 @@ export default function AddQuestionForm({
     <form
       ref={formRef}
       action={formAction}
-      className="mt-4 space-y-4 rounded-lg border border-gray-200 bg-white p-4"
+      className="mt-4 space-y-4 rounded-lg border border-stone-200 bg-white p-4"
     >
       <input type="hidden" name="lessonId" value={lessonId} />
       <input type="hidden" name="courseId" value={courseId} />
@@ -35,7 +36,7 @@ export default function AddQuestionForm({
       <div>
         <label
           htmlFor={`quiz-prompt-${lessonId}`}
-          className="mb-1 block text-sm font-medium text-gray-700"
+          className="mb-1.5 block text-sm font-medium text-stone-700"
         >
           Question text
         </label>
@@ -46,7 +47,7 @@ export default function AddQuestionForm({
           minLength={3}
           maxLength={300}
           required
-          className="min-h-20 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
+          className={inputStyles}
         />
       </div>
 
@@ -60,7 +61,7 @@ export default function AddQuestionForm({
             <div key={optionName}>
               <label
                 htmlFor={optionId}
-                className="mb-1 block text-sm font-medium text-gray-700"
+                className="mb-1.5 block text-sm font-medium text-stone-700"
               >
                 Option {optionLabel}
                 {isOptional && (
@@ -72,7 +73,7 @@ export default function AddQuestionForm({
                 name={optionName}
                 type="text"
                 required={!isOptional}
-                className="min-h-12 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
+                className={inputStyles}
               />
             </div>
           );
@@ -80,7 +81,7 @@ export default function AddQuestionForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-700">
+        <legend className="mb-2 text-sm font-medium text-stone-700">
           Correct answer
         </legend>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -91,7 +92,7 @@ export default function AddQuestionForm({
               <label
                 key={radioId}
                 htmlFor={radioId}
-                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-gray-800"
+                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-800 has-checked:border-emerald-600 has-checked:bg-emerald-50 has-focus-visible:outline-2 has-focus-visible:outline-usted-burgundy"
               >
                 <input
                   id={radioId}
@@ -108,24 +109,12 @@ export default function AddQuestionForm({
         </div>
       </fieldset>
 
-      {state?.error && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-      {state?.success && (
-        <p
-          role="status"
-          className="rounded-md bg-green-50 p-3 text-sm text-green-700"
-        >
-          {state.success}
-        </p>
-      )}
+      <FormMessage error={state?.error} success={state?.success} />
 
       <button
         type="submit"
         disabled={pending}
-        className="min-h-12 w-full rounded-md bg-usted-burgundy px-4 py-3 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${buttonStyles.primary} w-full`}
       >
         {pending ? "Adding question..." : "Add question"}
       </button>

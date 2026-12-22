@@ -1,9 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { changeUserRole } from "@/app/admin/actions";
-
-type UserRole = "student" | "lecturer" | "admin";
+import { Icon, type IconName } from "@/src/components/ui/icons";
+import {
+  buttonStyles,
+  FormMessage,
+  type UserRole,
+} from "@/src/components/ui/ui";
 
 type RoleFormProps = {
   userId: string;
@@ -11,63 +15,95 @@ type RoleFormProps = {
   currentRole: UserRole;
 };
 
+const roles: { value: UserRole; label: string; hint: string; icon: IconName }[] = [
+  { value: "student", label: "Student", hint: "Takes courses", icon: "graduation" },
+  { value: "lecturer", label: "Lecturer", hint: "Builds and teaches courses", icon: "book" },
+  { value: "admin", label: "Admin", hint: "Manages everything", icon: "shield" },
+];
+
 export default function RoleForm({
   userId,
   userName,
   currentRole,
 }: RoleFormProps) {
   const [state, formAction, pending] = useActionState(changeUserRole, null);
-  const roleSelectId = `role-${userId}`;
+  const [selected, setSelected] = useState<UserRole>(currentRole);
+  const changed = selected !== currentRole;
 
   return (
     <form
       action={formAction}
       aria-busy={pending}
-      className="flex flex-col gap-2 sm:min-w-64 sm:flex-row sm:items-end"
+      onSubmit={(event) => {
+        // Granting or removing admin access is high-impact: ask first.
+        const message =
+          selected === "admin"
+            ? `Make ${userName} an admin? They will be able to manage every user and course.`
+            : currentRole === "admin"
+              ? `Remove admin access from ${userName}?`
+              : null;
+        if (message && !window.confirm(message)) {
+          event.preventDefault();
+        }
+      }}
+      className="space-y-3"
     >
       <input type="hidden" name="userId" value={userId} />
-      <div className="flex-1">
-        <label
-          htmlFor={roleSelectId}
-          className="mb-1 block text-xs font-semibold text-gray-600"
-        >
-          Change role for {userName}
-        </label>
-        <select
-          id={roleSelectId}
-          name="role"
-          defaultValue={currentRole}
-          disabled={pending}
-          className="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:border-usted-burgundy focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-usted-burgundy/10 disabled:opacity-60"
-        >
-          <option value="student">Student</option>
-          <option value="lecturer">Lecturer</option>
-          <option value="admin">Admin</option>
-        </select>
-      </div>
+      <fieldset>
+        <legend className="sr-only">Role for {userName}</legend>
+        <div className="space-y-2">
+          {roles.map((role) => {
+            const isSelected = selected === role.value;
+            return (
+              <label
+                key={role.value}
+                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 motion-safe:transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-usted-burgundy ${
+                  isSelected
+                    ? "border-usted-burgundy bg-usted-burgundy/[0.04] ring-1 ring-usted-burgundy"
+                    : "border-stone-200 hover:border-usted-burgundy/40"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="role"
+                  value={role.value}
+                  checked={isSelected}
+                  onChange={() => setSelected(role.value)}
+                  disabled={pending}
+                  className="sr-only"
+                />
+                <span
+                  className={`grid h-8 w-8 place-items-center rounded-lg ${
+                    isSelected ? "bg-usted-burgundy text-white" : "bg-stone-100 text-stone-600"
+                  }`}
+                >
+                  <Icon name={role.icon} className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-usted-charcoal">
+                    {role.label}
+                    {role.value === currentRole && (
+                      <span className="ml-1.5 text-xs font-medium text-stone-500">
+                        (current)
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-xs text-stone-500">{role.hint}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
       <button
         type="submit"
-        disabled={pending}
-        className="min-h-11 rounded-xl bg-usted-burgundy px-4 py-2 text-sm font-bold text-white motion-safe:transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={pending || !changed}
+        className={`${buttonStyles.primary} w-full`}
       >
-        {pending ? "Saving..." : "Save"}
+        {pending ? "Saving…" : changed ? `Change to ${selected}` : "No changes"}
       </button>
-      {state?.error && (
-        <p
-          role="alert"
-          className="basis-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800"
-        >
-          {state.error}
-        </p>
-      )}
-      {state?.success && (
-        <p
-          role="status"
-          className="basis-full rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800"
-        >
-          {state.success}
-        </p>
-      )}
+      <FormMessage error={state?.error} success={state?.success} />
     </form>
   );
 }

@@ -5,6 +5,7 @@ type StudentProfile = {
   id: string;
   full_name: string | null;
   email: string | null;
+  student_id: string | null;
   created_at: string;
 };
 
@@ -52,7 +53,7 @@ export async function GET(): Promise<Response> {
   const supabase = await createClient();
   const { data: studentData, error: studentsError } = await supabase
     .from("profiles")
-    .select("id, full_name, email, created_at")
+    .select("id, full_name, email, student_id, created_at")
     .eq("role", "student")
     .order("created_at", { ascending: false });
 
@@ -116,6 +117,7 @@ export async function GET(): Promise<Response> {
 
   const header = [
     "Name",
+    "Student ID",
     "Email",
     "Joined",
     "Enrolled courses",
@@ -129,6 +131,7 @@ export async function GET(): Promise<Response> {
     const studentStats = statsByStudentId.get(student.id);
     return [
       student.full_name,
+      student.student_id,
       student.email,
       student.created_at,
       enrollmentCountByStudentId.get(student.id) ?? 0,

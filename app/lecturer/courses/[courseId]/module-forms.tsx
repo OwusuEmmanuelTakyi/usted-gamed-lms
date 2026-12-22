@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { addModule, deleteModule } from "@/app/lecturer/actions";
+import { Icon } from "@/src/components/ui/icons";
+import { buttonStyles, FormMessage, inputStyles } from "@/src/components/ui/ui";
 
 export function AddModuleForm({ courseId }: { courseId: string }) {
   const [state, formAction, pending] = useActionState(addModule, null);
@@ -12,7 +14,7 @@ export function AddModuleForm({ courseId }: { courseId: string }) {
       <div>
         <label
           htmlFor="module-title"
-          className="mb-1 block text-sm font-medium text-gray-700"
+          className="mb-1.5 block text-sm font-medium text-stone-700"
         >
           Module title
         </label>
@@ -23,25 +25,16 @@ export function AddModuleForm({ courseId }: { courseId: string }) {
           minLength={2}
           maxLength={120}
           required
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 focus:border-usted-burgundy focus:outline-none focus:ring-2 focus:ring-usted-burgundy/10"
+          className={inputStyles}
         />
       </div>
-      {state?.error && (
-        <p role="alert" className="text-sm text-red-700">
-          {state.error}
-        </p>
-      )}
-      {state?.success && (
-        <p role="status" className="text-sm text-green-700">
-          {state.success}
-        </p>
-      )}
+      <FormMessage error={state?.error} success={state?.success} />
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-usted-burgundy px-4 py-2 font-semibold text-white hover:bg-usted-burgundy-deep disabled:cursor-not-allowed disabled:opacity-60"
+        className={buttonStyles.primary}
       >
-        {pending ? "Adding..." : "Add module"}
+        {pending ? "Adding…" : "Add module"}
       </button>
     </form>
   );
@@ -57,29 +50,27 @@ export function DeleteModuleForm({
   const [state, formAction, pending] = useActionState(deleteModule, null);
 
   return (
-    <details>
-      <summary className="cursor-pointer text-sm font-medium text-red-700 underline">
+    <details className="relative">
+      <summary className={`${buttonStyles.danger} min-h-9 cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+        <Icon name="trash" className="h-4 w-4" />
         Delete
       </summary>
-      <form action={formAction} className="mt-3 space-y-2">
+      <form
+        action={formAction}
+        className="absolute right-0 z-20 mt-2 w-64 space-y-3 rounded-xl border border-stone-200 bg-white p-4 text-left shadow-lg"
+      >
         <input type="hidden" name="moduleId" value={moduleId} />
         <input type="hidden" name="courseId" value={courseId} />
-        {state?.error && (
-          <p role="alert" className="text-sm text-red-700">
-            {state.error}
-          </p>
-        )}
-        {state?.success && (
-          <p role="status" className="text-sm text-green-700">
-            {state.success}
-          </p>
-        )}
+        <p className="text-sm font-medium text-usted-charcoal">
+          Delete this module and all its lessons? This can&apos;t be undone.
+        </p>
+        <FormMessage error={state?.error} success={state?.success} />
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-red-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className={buttonStyles.dangerSolid}
         >
-          {pending ? "Deleting..." : "Yes, delete"}
+          {pending ? "Deleting…" : "Yes, delete"}
         </button>
       </form>
     </details>

@@ -27,19 +27,26 @@ export default function LoginForm() {
       >
         <div>
           <label
-            htmlFor="email"
+            htmlFor="identifier"
             className="mb-2 block text-sm font-semibold text-usted-charcoal"
           >
-            Email
+            Email or student ID
           </label>
           <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
+            id="identifier"
+            name="identifier"
+            type="text"
+            inputMode="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             required
+            aria-describedby="identifier-hint"
             className="min-h-12 w-full rounded-xl border border-gray-300 bg-usted-cream px-4 py-3 text-gray-900 outline-none motion-safe:transition-colors placeholder:text-gray-500 focus-visible:border-usted-burgundy focus-visible:ring-4 focus-visible:ring-usted-burgundy/10"
           />
+          <p id="identifier-hint" className="mt-2 text-xs text-gray-600">
+            Students who joined with a student ID can use it here.
+          </p>
         </div>
 
         <div>

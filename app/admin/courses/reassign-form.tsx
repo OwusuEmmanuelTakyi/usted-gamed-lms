@@ -2,6 +2,12 @@
 
 import { useActionState } from "react";
 import { reassignCourse } from "@/app/admin/actions";
+import { Icon } from "@/src/components/ui/icons";
+import {
+  buttonStyles,
+  FormMessage,
+  inputStyles,
+} from "@/src/components/ui/ui";
 
 type LecturerOption = {
   id: string;
@@ -23,49 +29,46 @@ export default function ReassignForm({
   const [state, formAction, pending] = useActionState(reassignCourse, null);
 
   return (
-    <details className="rounded-xl border border-gray-200 bg-white">
-      <summary className="min-h-12 cursor-pointer rounded-xl px-4 py-3 text-sm font-bold text-usted-burgundy hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy">
+    <details className="group rounded-xl border border-stone-200 open:bg-stone-50/60">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold text-stone-700 hover:text-usted-burgundy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy [&::-webkit-details-marker]:hidden">
         Change lecturer
+        <Icon
+          name="chevronRight"
+          className="h-4 w-4 text-stone-400 motion-safe:transition-transform group-open:rotate-90"
+        />
       </summary>
-      <form action={formAction} className="space-y-3 px-4 pb-4">
+      <form action={formAction} className="space-y-3 px-3 pb-3">
         <input type="hidden" name="courseId" value={courseId} />
         <label
           htmlFor={`lecturer-${courseId}`}
-          className="block text-sm font-semibold text-usted-charcoal"
+          className="block text-xs font-medium text-stone-600"
         >
           Choose a lecturer or admin
         </label>
-        <select
-          id={`lecturer-${courseId}`}
-          name="lecturerId"
-          defaultValue={currentLecturerId}
-          disabled={pending}
-          className="min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus-visible:border-usted-burgundy focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-usted-burgundy/10 disabled:opacity-60"
-        >
-          {lecturers.map((lecturer) => (
-            <option key={lecturer.id} value={lecturer.id}>
-              {lecturer.full_name?.trim() || "Unnamed user"}
-              {lecturer.email ? ` · ${lecturer.email}` : ""}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          disabled={pending || lecturers.length === 0}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-usted-burgundy/20 bg-white px-4 py-2 text-sm font-bold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pending ? "Saving..." : "Save"}
-        </button>
-        {state?.error && (
-          <p role="alert" className="text-sm text-red-700">
-            {state.error}
-          </p>
-        )}
-        {state?.success && (
-          <p role="status" className="text-sm text-green-700">
-            {state.success}
-          </p>
-        )}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <select
+            id={`lecturer-${courseId}`}
+            name="lecturerId"
+            defaultValue={currentLecturerId}
+            disabled={pending}
+            className={inputStyles}
+          >
+            {lecturers.map((lecturer) => (
+              <option key={lecturer.id} value={lecturer.id}>
+                {lecturer.full_name?.trim() || "Unnamed user"}
+                {lecturer.email ? ` · ${lecturer.email}` : ""}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            disabled={pending || lecturers.length === 0}
+            className={`${buttonStyles.primary} shrink-0`}
+          >
+            {pending ? "Saving…" : "Save"}
+          </button>
+        </div>
+        <FormMessage error={state?.error} success={state?.success} />
       </form>
     </details>
   );

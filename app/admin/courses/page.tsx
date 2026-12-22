@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import AdminNav from "@/src/components/AdminNav";
+import { Icon } from "@/src/components/ui/icons";
+import SearchField from "@/src/components/ui/SearchField";
+import {
+  buttonStyles,
+  Card,
+  EmptyState,
+  formatDate,
+  PageHeader,
+  PageSkeleton,
+  StatusPill,
+} from "@/src/components/ui/ui";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import PublishButton from "./publish-button";
@@ -30,13 +40,36 @@ type LecturerOption = {
   email: string | null;
 };
 
-async function AdminCoursesContent({
-  searchParams,
-}: AdminCoursesPageProps) {
-  const admin = await requireRole(["admin"]);
-  void admin;
-  const { q } = await searchParams;
-  const query = typeof q === "string" ? q.trim().toLowerCase() : "";
+type StatusFilter = "all" | "published" | "draft";
+
+const statusTabs: { label: string; status: StatusFilter }[] = [
+  { label: "All", status: "all" },
+  { label: "Published", status: "published" },
+  { label: "Draft", status: "draft" },
+];
+
+function getHref(status: StatusFilter, query: string): string {
+  const params = new URLSearchParams();
+  if (query) {
+    params.set("q", query);
+  }
+  if (status !== "all") {
+    params.set("status", status);
+  }
+  const search = params.toString();
+  return search ? `/admin/courses?${search}` : "/admin/courses";
+}
+
+async function AdminCoursesContent({ searchParams }: AdminCoursesPageProps) {
+  const [{ q, status }] = await Promise.all([
+    searchParams,
+    requireRole(["admin"]),
+  ]);
+  const rawQuery = typeof q === "string" ? q.trim() : "";
+  const query = rawQuery.toLowerCase();
+  const statusFilter: StatusFilter =
+    status === "published" || status === "draft" ? status : "all";
+
   const supabase = await createClient();
   const [
     { data: courseData, error: coursesError },
@@ -51,7 +84,7 @@ async function AdminCoursesContent({
   ]);
 
   if (coursesError) {
-    throw new Error("Could not load courses. Please try again.");
+    throw new Error(`Could not load courses: ${coursesError.message}`);
   }
   if (lecturersError) {
     throw new Error("Could not load lecturers. Please try again.");
@@ -59,133 +92,208 @@ async function AdminCoursesContent({
 
   const courses = (courseData ?? []) as AdminCourse[];
   const lecturers = (lecturerData ?? []) as LecturerOption[];
-  const filteredCourses = query
+  const queryMatches = query
     ? courses.filter(
         (course) =>
           course.title.toLowerCase().includes(query) ||
           course.lecturer_name.toLowerCase().includes(query),
       )
     : courses;
+  const counts: Record<StatusFilter, number> = {
+    all: queryMatches.length,
+    published: queryMatches.filter((course) => course.is_published).length,
+    draft: queryMatches.filter((course) => !course.is_published).length,
+  };
+  const filteredCourses = queryMatches.filter(
+    (course) =>
+      statusFilter === "all" ||
+      (statusFilter === "published") === course.is_published,
+  );
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <AdminNav active="courses" />
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Learning"
+        title="Courses"
+        description="Publish courses when they are ready and keep each one assigned to the right lecturer."
+      />
 
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-usted-burgundy">
-            Admin workspace
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-usted-charcoal sm:text-4xl">
-            All courses
-          </h1>
-          <p className="mt-2 text-gray-600">
-            Publish courses and keep their lecturer assignments up to date.
-          </p>
-        </div>
-        <p className="rounded-full bg-white px-4 py-2 text-sm font-bold text-usted-burgundy shadow-sm">
-          {filteredCourses.length}{" "}
-          {filteredCourses.length === 1 ? "course" : "courses"}
-        </p>
-      </header>
-
-      <form
-        method="get"
-        action="/admin/courses"
-        className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
-      >
-        <label
-          htmlFor="course-search"
-          className="mb-2 block text-sm font-semibold text-usted-charcoal"
+      <Card as="div" className="space-y-4 p-4 sm:p-5">
+        <form
+          method="get"
+          action="/admin/courses"
+          role="search"
+          className="flex flex-col gap-2 sm:flex-row"
         >
-          Search by course or lecturer
-        </label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            id="course-search"
-            name="q"
-            type="search"
-            defaultValue={typeof q === "string" ? q : ""}
-            placeholder="Type a course or lecturer name"
-            className="min-h-12 min-w-0 flex-1 rounded-xl border border-gray-300 bg-usted-cream px-4 py-3 text-gray-900 outline-none focus-visible:border-usted-burgundy focus-visible:ring-4 focus-visible:ring-usted-burgundy/10"
-          />
-          <button
-            type="submit"
-            className="min-h-12 rounded-xl bg-usted-burgundy px-5 py-3 font-bold text-white motion-safe:transition-colors hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-          >
-            Search
-          </button>
-          {query && (
-            <Link
-              href="/admin/courses"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-            >
-              Clear
-            </Link>
+          {statusFilter !== "all" && (
+            <input type="hidden" name="status" value={statusFilter} />
           )}
-        </div>
-      </form>
+          <SearchField
+            id="course-search"
+            label="Search courses by title or lecturer"
+            placeholder="Search by course title or lecturer"
+            defaultValue={rawQuery}
+          />
+          <div className="flex gap-2">
+            <button type="submit" className={`${buttonStyles.primary} flex-1`}>
+              Search
+            </button>
+            {query && (
+              <Link href={getHref(statusFilter, "")} className={buttonStyles.secondary}>
+                Clear
+              </Link>
+            )}
+          </div>
+        </form>
+
+        <nav aria-label="Filter by status">
+          <ul className="flex w-max gap-1 rounded-xl bg-stone-100 p-1">
+            {statusTabs.map((tab) => {
+              const active = statusFilter === tab.status;
+              return (
+                <li key={tab.status}>
+                  <Link
+                    href={getHref(tab.status, rawQuery)}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex min-h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy ${
+                      active
+                        ? "bg-white text-usted-charcoal shadow-sm"
+                        : "text-stone-600 hover:text-usted-charcoal"
+                    }`}
+                  >
+                    {tab.label}
+                    <span
+                      className={`rounded-full px-1.5 text-xs tabular-nums ${
+                        active ? "bg-usted-burgundy text-white" : "bg-stone-200 text-stone-600"
+                      }`}
+                    >
+                      {counts[tab.status]}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </Card>
+
+      <p className="sr-only" role="status">
+        {filteredCourses.length} {filteredCourses.length === 1 ? "course" : "courses"} shown
+      </p>
 
       {filteredCourses.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-usted-burgundy/25 bg-white p-6 text-center text-gray-700">
-          {query
-            ? "No courses match that search. Try another course or lecturer name."
-            : "No courses have been created yet."}
-        </p>
+        <Card as="div">
+          <EmptyState
+            icon={query ? "search" : "book"}
+            title={
+              query
+                ? `No courses match “${rawQuery}”`
+                : statusFilter === "draft"
+                  ? "No drafts waiting"
+                  : statusFilter === "published"
+                    ? "Nothing published yet"
+                    : "No courses yet"
+            }
+            description={
+              query
+                ? "Try a different title or the lecturer's name."
+                : "Lecturers create courses from their dashboard."
+            }
+            action={
+              query || statusFilter !== "all" ? (
+                <Link href="/admin/courses" className={buttonStyles.secondary}>
+                  Show all courses
+                </Link>
+              ) : undefined
+            }
+          />
+        </Card>
       ) : (
-        <ul className="space-y-4">
+        <ul className="grid gap-4 md:grid-cols-2">
           {filteredCourses.map((course) => (
-            <li
-              key={course.course_id}
-              className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="break-words text-xl font-bold text-usted-charcoal">
-                    {course.title}
-                  </h2>
-                  <p className="mt-1 break-words text-sm text-gray-600">
-                    Lecturer: {course.lecturer_name}
+            <li key={course.course_id}>
+              <Card as="article" className="flex h-full flex-col" aria-labelledby={`course-${course.course_id}`}>
+                <div className="flex-1 space-y-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2
+                      id={`course-${course.course_id}`}
+                      className="wrap-break-word text-lg font-bold leading-snug text-usted-charcoal"
+                    >
+                      {course.title}
+                    </h2>
+                    <StatusPill tone={course.is_published ? "green" : "amber"}>
+                      {course.is_published ? "Published" : "Draft"}
+                    </StatusPill>
+                  </div>
+
+                  <p className="flex items-center gap-2 text-sm text-stone-600">
+                    <Icon name="book" className="h-4 w-4 text-stone-400" />
+                    <span className="min-w-0 truncate">
+                      {course.lecturer_name}
+                      {course.lecturer_email && (
+                        <span className="text-stone-400"> · {course.lecturer_email}</span>
+                      )}
+                    </span>
                   </p>
-                  <p className="mt-1 text-sm font-medium text-gray-700">
-                    {course.student_count} students · {course.lesson_count} lessons
-                  </p>
+
+                  <dl className="grid grid-cols-3 gap-2 rounded-xl bg-stone-50 p-3 text-center">
+                    <div>
+                      <dt className="text-xs text-stone-500">Students</dt>
+                      <dd className="text-lg font-bold tabular-nums text-usted-charcoal">
+                        {course.student_count}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-stone-500">Lessons</dt>
+                      <dd className="text-lg font-bold tabular-nums text-usted-charcoal">
+                        {course.lesson_count}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-xs text-stone-500">Created</dt>
+                      <dd className="pt-1 text-sm font-semibold text-usted-charcoal">
+                        {formatDate(course.created_at)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {!course.is_published && course.lesson_count === 0 && (
+                    <p className="flex items-start gap-2 text-xs text-amber-800">
+                      <Icon name="alert" className="h-4 w-4" />
+                      This course has no lessons yet. Check it before publishing.
+                    </p>
+                  )}
                 </div>
-                <span
-                  className={`inline-flex min-h-8 shrink-0 items-center rounded-full px-3 py-1 text-xs font-bold ${
-                    course.is_published
-                      ? "bg-green-50 text-green-800"
-                      : "bg-usted-cream text-usted-charcoal"
-                  }`}
-                >
-                  {course.is_published ? "Published" : "Draft"}
-                </span>
-              </div>
 
-              <div className="grid gap-2 sm:grid-cols-2">
-                <Link
-                  href={`/lecturer/courses/${course.course_id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-usted-burgundy/20 bg-white px-4 py-2 text-sm font-bold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-                >
-                  Open editor
-                </Link>
-                <Link
-                  href={`/lecturer/courses/${course.course_id}/students`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-usted-burgundy/20 bg-white px-4 py-2 text-sm font-bold text-usted-burgundy motion-safe:transition-colors hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
-                >
-                  Students
-                </Link>
-                <PublishButton
-                  courseId={course.course_id}
-                  isPublished={course.is_published}
-                />
-              </div>
-
-              <ReassignForm
-                courseId={course.course_id}
-                currentLecturerId={course.lecturer_id}
-                lecturers={lecturers}
-              />
+                <div className="space-y-3 border-t border-stone-100 p-5">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    <Link
+                      href={`/lecturer/courses/${course.course_id}`}
+                      className={buttonStyles.secondary}
+                    >
+                      Edit
+                    </Link>
+                    <Link
+                      href={`/lecturer/courses/${course.course_id}/students`}
+                      className={buttonStyles.secondary}
+                    >
+                      Students
+                    </Link>
+                    <div className="col-span-2 sm:col-span-1">
+                      <PublishButton
+                        courseId={course.course_id}
+                        courseTitle={course.title}
+                        isPublished={course.is_published}
+                      />
+                    </div>
+                  </div>
+                  <ReassignForm
+                    courseId={course.course_id}
+                    currentLecturerId={course.lecturer_id}
+                    lecturers={lecturers}
+                  />
+                </div>
+              </Card>
             </li>
           ))}
         </ul>
@@ -194,20 +302,10 @@ async function AdminCoursesContent({
   );
 }
 
-export default function AdminCoursesPage({
-  searchParams,
-}: AdminCoursesPageProps) {
+export default function AdminCoursesPage({ searchParams }: AdminCoursesPageProps) {
   return (
-    <main className="min-h-screen bg-usted-cream px-4 py-6 sm:py-10">
-      <Suspense
-        fallback={
-          <p className="mx-auto max-w-5xl rounded-2xl bg-white p-6 text-gray-600 shadow-sm">
-            Loading courses...
-          </p>
-        }
-      >
-        <AdminCoursesContent searchParams={searchParams} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<PageSkeleton label="Loading courses" />}>
+      <AdminCoursesContent searchParams={searchParams} />
+    </Suspense>
   );
 }

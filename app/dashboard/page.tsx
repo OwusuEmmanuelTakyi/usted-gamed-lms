@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import StudentNav from "@/src/components/StudentNav";
@@ -703,6 +704,9 @@ function LecturerWelcome({ fullName }: StaffDashboardProps) {
 }
 
 async function DashboardContent() {
+  // Everything below depends on who is signed in and today's date,
+  // so render it at request time rather than during prerender.
+  await io();
   const supabase = await createClient();
   const {
     data: { user },

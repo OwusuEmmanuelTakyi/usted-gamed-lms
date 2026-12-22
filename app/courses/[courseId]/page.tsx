@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import StudentNav from "@/src/components/StudentNav";
+import StartChatButton from "@/src/components/chat/StartChatButton";
 import { EnrollForm } from "../course-controls";
 
 type CoursePageProps = {
@@ -156,20 +157,27 @@ async function CourseContent({ params }: CoursePageProps) {
                 />
               </div>
             </div>
-            {nextLesson ? (
-              <Link
-                href={`/courses/${courseId}/lessons/${nextLesson.id}`}
-                className="inline-flex min-h-12 items-center rounded-lg bg-usted-burgundy px-5 py-3 font-semibold text-white hover:bg-usted-burgundy-deep"
-              >
-                Continue
-              </Link>
-            ) : (
-              <p className="font-medium text-green-800">
-                {totalLessons === 0
-                  ? "Lessons are coming soon."
-                  : "You have completed every lesson!"}
-              </p>
-            )}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+              {nextLesson ? (
+                <Link
+                  href={`/courses/${courseId}/lessons/${nextLesson.id}`}
+                  className="inline-flex min-h-12 items-center justify-center rounded-lg bg-usted-burgundy px-5 py-3 font-semibold text-white hover:bg-usted-burgundy-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                >
+                  Continue
+                </Link>
+              ) : (
+                <p className="min-h-12 py-3 font-medium text-green-800">
+                  {totalLessons === 0
+                    ? "Lessons are coming soon."
+                    : "You have completed every lesson!"}
+                </p>
+              )}
+              <StartChatButton
+                courseId={courseId}
+                label="Message your lecturer"
+                className="sm:w-60"
+              />
+            </div>
           </div>
         )}
       </header>

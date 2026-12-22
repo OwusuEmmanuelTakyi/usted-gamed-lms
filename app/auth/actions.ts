@@ -1,6 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import {
+  emailForStudentId,
+  isStudentIdTaken,
+  isValidStudentId,
+  normalizeStudentId,
+  studentIdRules,
+} from "@/src/lib/student-id";
 import { createClient } from "@/src/lib/supabase/server";
 
 type ActionState = { error?: string; message?: string } | null;
@@ -10,26 +17,42 @@ export async function login(
   _prevState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const email = formData.get("email");
+  const identifier = formData.get("identifier");
   const password = formData.get("password");
+  const invalid = { error: "Incorrect email, student ID or password." };
 
   if (
-    typeof email !== "string" ||
-    email.trim() === "" ||
+    typeof identifier !== "string" ||
+    identifier.trim() === "" ||
     typeof password !== "string" ||
     password === ""
   ) {
-    return { error: "Incorrect email or password." };
+    return invalid;
+  }
+
+  // An "@" means an email; anything else is treated as a student ID and
+  // looked up on the server. Either way the same error hides which part
+  // was wrong.
+  let email = identifier.trim();
+  if (!email.includes("@")) {
+    const studentId = normalizeStudentId(email);
+    const found = isValidStudentId(studentId)
+      ? await emailForStudentId(studentId)
+      : null;
+    if (!found) {
+      return invalid;
+    }
+    email = found;
   }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
+    email,
     password,
   });
 
   if (error) {
-    return { error: "Incorrect email or password." };
+    return invalid;
   }
 
   redirect("/dashboard");
@@ -42,9 +65,14 @@ export async function signup(
   const fullName = formData.get("fullName");
   const email = formData.get("email");
   const password = formData.get("password");
+  const studentId = normalizeStudentId(formData.get("studentId"));
 
   if (typeof fullName !== "string" || fullName.trim().length < 2) {
     return { error: "Full name must be at least 2 characters." };
+  }
+
+  if (!isValidStudentId(studentId)) {
+    return { error: `Enter your student ID: ${studentIdRules}` };
   }
 
   if (typeof email !== "string" || email.trim() === "") {
@@ -55,17 +83,35 @@ export async function signup(
     return { error: "Password must be at least 8 characters." };
   }
 
+  const taken = await isStudentIdTaken(studentId);
+  if (taken === null) {
+    return { error: "Sign up is unavailable right now. Please try again later." };
+  }
+  if (taken) {
+    return {
+      error:
+        "That student ID is already registered. Log in instead, or ask an admin for help.",
+    };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
     options: {
-      data: { full_name: fullName.trim() },
+      data: { full_name: fullName.trim(), student_id: studentId },
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`,
     },
   });
 
   if (error) {
+    // The unique student ID index makes Supabase report a generic
+    // database error if someone registered the same ID a moment ago.
+    if (error.message.toLowerCase().includes("database error")) {
+      return {
+        error: "That student ID is already registered. Log in instead.",
+      };
+    }
     return { error: error.message };
   }
 

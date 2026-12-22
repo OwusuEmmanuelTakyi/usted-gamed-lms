@@ -45,6 +45,32 @@ export default function SignupForm() {
 
         <div>
           <label
+            htmlFor="studentId"
+            className="mb-2 block text-sm font-semibold text-usted-charcoal"
+          >
+            Student ID
+          </label>
+          <input
+            id="studentId"
+            name="studentId"
+            type="text"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            minLength={4}
+            maxLength={20}
+            pattern="[A-Za-z0-9][A-Za-z0-9\/.\-]{3,19}"
+            required
+            aria-describedby="studentId-hint"
+            className="min-h-12 w-full rounded-xl border border-gray-300 bg-usted-cream px-4 py-3 font-mono uppercase text-gray-900 outline-none motion-safe:transition-colors focus-visible:border-usted-burgundy focus-visible:ring-4 focus-visible:ring-usted-burgundy/10"
+          />
+          <p id="studentId-hint" className="mt-2 text-xs text-gray-600">
+            The ID on your student card. You can log in with it or your email.
+          </p>
+        </div>
+
+        <div>
+          <label
             htmlFor="email"
             className="mb-2 block text-sm font-semibold text-usted-charcoal"
           >
