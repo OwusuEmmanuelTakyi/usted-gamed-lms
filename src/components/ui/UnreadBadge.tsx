@@ -14,7 +14,7 @@ export function useUnreadCount(): number {
     let cancelled = false;
 
     async function refresh() {
-      const { data, error } = await supabase.rpc("get_unread_message_count");
+      const { data, error } = await supabase.rpc("get_course_unread_count");
       if (!cancelled && !error && typeof data === "number") {
         setCount(data);
       }
@@ -26,7 +26,7 @@ export function useUnreadCount(): number {
       .channel(`unread-badge-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "messages" },
+        { event: "*", schema: "public", table: "course_messages" },
         () => void refresh(),
       )
       .subscribe();

@@ -66,7 +66,7 @@ export default function ChatThread({
   const nearBottomRef = useRef(true);
 
   const markRead = useCallback(() => {
-    void supabase.rpc("mark_conversation_read", {
+    void supabase.rpc("mark_course_conversation_read", {
       p_conversation_id: conversationId,
     });
   }, [supabase, conversationId]);
@@ -102,7 +102,7 @@ export default function ChatThread({
         {
           event: "INSERT",
           schema: "public",
-          table: "messages",
+          table: "course_messages",
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload) => {
@@ -129,7 +129,7 @@ export default function ChatThread({
         {
           event: "UPDATE",
           schema: "public",
-          table: "messages",
+          table: "course_messages",
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload) => {
@@ -220,7 +220,7 @@ export default function ChatThread({
     }
 
     const { data, error } = await supabase
-      .from("messages")
+      .from("course_messages")
       .insert({ id, conversation_id: conversationId, sender_id: currentUserId, body: text })
       .select("id, conversation_id, sender_id, body, created_at, read_at")
       .single();

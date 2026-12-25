@@ -33,7 +33,7 @@ export async function startConversation(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("start_conversation", {
+  const { data, error } = await supabase.rpc("start_course_conversation", {
     p_course_id: courseId,
     p_student_id: forStudent,
   });

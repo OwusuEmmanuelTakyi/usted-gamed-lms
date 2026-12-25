@@ -134,7 +134,7 @@ export default async function ChatWorkspace({
   await io();
   const now = requestTimestamp();
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_my_conversations", {
+  const { data, error } = await supabase.rpc("get_my_course_conversations", {
     p_conversation_id: null,
   });
 
@@ -154,7 +154,7 @@ export default async function ChatWorkspace({
   let messages: ChatMessage[] = [];
   if (active) {
     const { data: rows, error: messagesError } = await supabase
-      .from("messages")
+      .from("course_messages")
       .select("id, conversation_id, sender_id, body, created_at, read_at")
       .eq("conversation_id", active.conversation_id)
       .order("created_at", { ascending: false })

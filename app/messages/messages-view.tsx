@@ -32,7 +32,7 @@ export default async function StudentMessagesView({
         .from("enrollments")
         .select("course_id, courses(id, title)")
         .eq("student_id", user.userId),
-      supabase.from("conversations").select("course_id").eq("student_id", user.userId),
+      supabase.from("course_conversations").select("course_id").eq("student_id", user.userId),
     ]);
 
   if (enrolledError || existingError) {

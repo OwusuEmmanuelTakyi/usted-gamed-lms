@@ -65,7 +65,7 @@ async function LecturerDashboard() {
 
   const [coursesResult, conversationsResult] = await Promise.all([
     coursesQuery.order("created_at", { ascending: false }),
-    supabase.rpc("get_my_conversations", { p_conversation_id: null }),
+    supabase.rpc("get_my_course_conversations", { p_conversation_id: null }),
   ]);
 
   if (coursesResult.error) {
