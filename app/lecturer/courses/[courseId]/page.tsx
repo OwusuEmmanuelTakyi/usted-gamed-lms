@@ -158,13 +158,22 @@ async function CourseContent({ params }: CoursePageProps) {
           </span>
         }
         actions={
-          <Link
-            href={`/lecturer/courses/${courseId}/students`}
-            className={buttonStyles.secondary}
-          >
-            <Icon name="users" className="h-4 w-4" />
-            Students
-          </Link>
+          <>
+            <Link
+              href={`/lecturer/courses/${courseId}/assignments`}
+              className={buttonStyles.secondary}
+            >
+              <Icon name="clipboard" className="h-4 w-4" />
+              Assignments
+            </Link>
+            <Link
+              href={`/lecturer/courses/${courseId}/students`}
+              className={buttonStyles.secondary}
+            >
+              <Icon name="users" className="h-4 w-4" />
+              Students
+            </Link>
+          </>
         }
       />
 
@@ -348,7 +357,7 @@ async function CourseContent({ params }: CoursePageProps) {
                 )}
 
                 <details className="group/add border-t border-stone-100">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 text-sm font-semibold text-usted-burgundy hover:bg-usted-burgundy/[0.03] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-usted-burgundy [&::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-5 text-sm font-semibold text-usted-burgundy hover:bg-usted-burgundy/3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-usted-burgundy [&::-webkit-details-marker]:hidden">
                     <Icon name="plus" className="h-4 w-4 motion-safe:transition-transform group-open/add:rotate-45" />
                     Add a lesson to this module
                   </summary>

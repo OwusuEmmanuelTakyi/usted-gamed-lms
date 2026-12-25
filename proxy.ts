@@ -36,7 +36,9 @@ export async function proxy(request: NextRequest) {
     path === "/" ||
     isAuthPage ||
     path === "/forgot-password" ||
-    path === "/auth/callback";
+    path === "/auth/callback" ||
+    path === "/verify" ||
+    path.startsWith("/certificates/");
 
   // Logged out and opening a private page -> go to login
   if (!user && !isPublic) {

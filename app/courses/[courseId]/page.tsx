@@ -5,6 +5,16 @@ import { requireRole } from "@/src/lib/auth";
 import { createClient } from "@/src/lib/supabase/server";
 import StudentNav from "@/src/components/StudentNav";
 import StartChatButton from "@/src/components/chat/StartChatButton";
+import { Icon } from "@/src/components/ui/icons";
+import { StatusPill } from "@/src/components/ui/ui";
+import {
+  ASSIGNMENT_COLUMNS,
+  dueStatus,
+  formatDueDate,
+  submissionState,
+  type Assignment,
+} from "@/src/lib/assignments";
+import { requestTimestamp } from "@/src/lib/chat";
 import { EnrollForm } from "../course-controls";
 
 type CoursePageProps = {
@@ -105,6 +115,42 @@ async function CourseContent({ params }: CoursePageProps) {
     }
   }
 
+  let assignments: Assignment[] = [];
+  const submissionByAssignment = new Map<
+    string,
+    { submitted_at: string; graded_at: string | null; grade: number | null }
+  >();
+  let certificateCode: string | null = null;
+
+  if (enrollment) {
+    const [{ data: assignmentRows }, { data: submissionRows }, { data: certificate }] =
+      await Promise.all([
+        supabase
+          .from("course_assignments")
+          .select(ASSIGNMENT_COLUMNS)
+          .eq("course_id", courseId)
+          .order("due_at", { ascending: true, nullsFirst: false }),
+        supabase
+          .from("course_assignment_submissions")
+          .select("assignment_id, submitted_at, graded_at, grade")
+          .eq("student_id", user.userId),
+        supabase
+          .from("course_certificates")
+          .select("code")
+          .eq("student_id", user.userId)
+          .eq("course_id", courseId)
+          .maybeSingle(),
+      ]);
+    // These features are optional: if the tables aren't there yet the
+    // course page still works.
+    assignments = (assignmentRows ?? []) as Assignment[];
+    for (const row of submissionRows ?? []) {
+      submissionByAssignment.set(row.assignment_id, row);
+    }
+    certificateCode = certificate?.code ?? null;
+  }
+  const now = requestTimestamp();
+
   const totalLessons = orderedLessons.length;
   const completedCount = completedLessonIds.size;
   const progressPercent =
@@ -181,6 +227,78 @@ async function CourseContent({ params }: CoursePageProps) {
           </div>
         )}
       </header>
+
+      {certificateCode && (
+        <section
+          aria-label="Your certificate"
+          className="mt-6 flex flex-col gap-4 rounded-xl bg-gradient-to-br from-usted-burgundy-deep to-usted-burgundy p-5 text-white shadow-sm sm:flex-row sm:items-center sm:p-6"
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-usted-gold text-usted-burgundy-deep">
+            <Icon name="award" className="h-6 w-6" />
+          </span>
+          <div className="flex-1">
+            <h2 className="text-lg font-bold">You earned a certificate 🎓</h2>
+            <p className="text-sm text-white/85">
+              Download it as a PDF or share the link so anyone can check it&apos;s real.
+            </p>
+          </div>
+          <Link
+            href={`/certificates/${certificateCode}`}
+            className="inline-flex min-h-12 items-center justify-center rounded-lg bg-usted-gold px-5 py-3 font-bold text-usted-charcoal hover:bg-yellow-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            View certificate
+          </Link>
+        </section>
+      )}
+
+      {enrollment && assignments.length > 0 && (
+        <section aria-labelledby="assignments-heading" className="mt-8">
+          <h2 id="assignments-heading" className="mb-4 text-2xl font-bold text-gray-900">
+            Assignments
+          </h2>
+          <ul className="space-y-3">
+            {assignments.map((assignment) => {
+              const submission = submissionByAssignment.get(assignment.id);
+              const state = submissionState(assignment, submission);
+              const due = dueStatus(assignment.due_at, now);
+              return (
+                <li key={assignment.id}>
+                  <Link
+                    href={`/courses/${courseId}/assignments/${assignment.id}`}
+                    className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm motion-safe:transition-colors hover:border-usted-burgundy/40 hover:bg-usted-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-usted-burgundy/10 text-usted-burgundy">
+                      <Icon name="clipboard" className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-gray-900 wrap-break-word">
+                        {assignment.title}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-gray-600">
+                        {assignment.due_at
+                          ? `Due ${formatDueDate(assignment.due_at)}`
+                          : "No deadline"}
+                      </span>
+                    </span>
+                    {state === "graded" ? (
+                      <StatusPill tone="green">
+                        {submission?.grade}/{assignment.max_points}
+                      </StatusPill>
+                    ) : state === "missing" ? (
+                      <StatusPill tone={due.tone}>{due.label}</StatusPill>
+                    ) : (
+                      <StatusPill tone={state === "late" ? "amber" : "green"}>
+                        {state === "late" ? "Late" : "Handed in"}
+                      </StatusPill>
+                    )}
+                    <Icon name="chevronRight" className="h-4 w-4 text-gray-400" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="mb-4 text-2xl font-bold text-gray-900">Course outline</h2>

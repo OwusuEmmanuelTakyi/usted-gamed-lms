@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./icons";
 import UnreadBadge from "./UnreadBadge";
+import { NotificationCount } from "./NotificationBell";
 
 // Plain data (no functions) so a Server Component layout can pass it in.
 export type ConsoleNavItem = {
@@ -12,7 +13,7 @@ export type ConsoleNavItem = {
   icon: IconName;
   match: "exact" | "prefix";
   exclude?: string[];
-  badge?: "unread";
+  badge?: "unread" | "notifications";
 };
 
 export type ConsoleFooterLink = {
@@ -127,6 +128,7 @@ export function ConsoleSidebarView({
                     />
                     {item.label}
                     {item.badge === "unread" && <UnreadBadge />}
+                    {item.badge === "notifications" && <NotificationCount />}
                   </Link>
                 </li>
               );
@@ -170,6 +172,7 @@ export function ConsoleSidebarView({
                     <Icon name={item.icon} className="h-4 w-4" />
                     {item.label}
                     {item.badge === "unread" && <UnreadBadge />}
+                    {item.badge === "notifications" && <NotificationCount />}
                   </Link>
                 </li>
               );

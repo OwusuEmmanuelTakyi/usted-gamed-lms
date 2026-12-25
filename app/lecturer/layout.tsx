@@ -11,7 +11,11 @@ const lecturerConsole: ConsoleConfig = {
       label: "My courses",
       icon: "book",
       match: "prefix",
-      exclude: ["/lecturer/messages", "/lecturer/courses/new"],
+      exclude: [
+        "/lecturer/messages",
+        "/lecturer/notifications",
+        "/lecturer/courses/new",
+      ],
     },
     {
       href: "/lecturer/messages",
@@ -19,6 +23,13 @@ const lecturerConsole: ConsoleConfig = {
       icon: "message",
       match: "prefix",
       badge: "unread",
+    },
+    {
+      href: "/lecturer/notifications",
+      label: "Notifications",
+      icon: "bell",
+      match: "exact",
+      badge: "notifications",
     },
     { href: "/lecturer/courses/new", label: "New course", icon: "plus", match: "exact" },
   ],

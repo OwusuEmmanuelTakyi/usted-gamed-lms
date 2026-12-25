@@ -4,6 +4,9 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import StudentNav from "@/src/components/StudentNav";
+import NotificationBell from "@/src/components/ui/NotificationBell";
+import { formatDueDate, dueStatus } from "@/src/lib/assignments";
+import { requestTimestamp } from "@/src/lib/chat";
 import {
   doneToday,
   displayedStreak,
@@ -251,6 +254,42 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
     );
   }
 
+  // Assignments not handed in yet, soonest deadline first. Optional: if
+  // the query fails the rest of the dashboard still shows.
+  type DueAssignment = {
+    id: string;
+    course_id: string;
+    title: string;
+    due_at: string | null;
+  };
+  let dueAssignments: DueAssignment[] = [];
+  const dueNow = requestTimestamp();
+  if (visibleCourseIds.length > 0) {
+    const [{ data: assignmentRows }, { data: mySubmissions }] = await Promise.all([
+      supabase
+        .from("course_assignments")
+        .select("id, course_id, title, due_at, allow_late")
+        .in("course_id", visibleCourseIds)
+        .order("due_at", { ascending: true, nullsFirst: false })
+        .limit(50),
+      supabase
+        .from("course_assignment_submissions")
+        .select("assignment_id")
+        .eq("student_id", userId),
+    ]);
+    const handedIn = new Set((mySubmissions ?? []).map((row) => row.assignment_id));
+    dueAssignments = (assignmentRows ?? [])
+      .filter(
+        (assignment) =>
+          !handedIn.has(assignment.id) &&
+          (assignment.allow_late ||
+            !assignment.due_at ||
+            Date.parse(assignment.due_at) >= dueNow),
+      )
+      .slice(0, 3);
+  }
+  const courseTitleById = new Map(courses.map((course) => [course.id, course.title]));
+
   // Calculate the daily streak only after all request-time data has loaded.
   const streak = displayedStreak(stats);
   const isDoneToday = doneToday(stats);
@@ -279,9 +318,12 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
                 className="h-11 w-auto"
               />
             </div>
-            <span className="rounded-full bg-white px-3 py-2 text-xs font-bold uppercase tracking-wide text-usted-burgundy shadow-sm">
-              Student space
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-full bg-white px-3 py-2 text-xs font-bold uppercase tracking-wide text-usted-burgundy shadow-sm sm:inline">
+                Student space
+              </span>
+              <NotificationBell />
+            </div>
           </div>
           <header>
             <h1 className="text-3xl font-bold tracking-tight text-usted-charcoal sm:text-4xl">
@@ -379,6 +421,51 @@ async function StudentHome({ userId, fullName }: StudentHomeProps) {
               </p>
             )}
           </section>
+
+          {dueAssignments.length > 0 && (
+            <section
+              aria-labelledby="due-heading"
+              className="rounded-3xl border border-usted-burgundy/10 bg-white p-5 shadow-sm sm:p-6"
+            >
+              <h2 id="due-heading" className="text-xl font-bold text-usted-charcoal">
+                Due soon 📝
+              </h2>
+              <ul className="mt-4 space-y-3">
+                {dueAssignments.map((assignment) => {
+                  const due = dueStatus(assignment.due_at, dueNow);
+                  return (
+                    <li key={assignment.id}>
+                      <Link
+                        href={`/courses/${assignment.course_id}/assignments/${assignment.id}`}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-usted-cream p-4 motion-safe:transition-colors hover:border-usted-burgundy/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-usted-burgundy"
+                      >
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-gray-900 wrap-break-word">
+                            {assignment.title}
+                          </span>
+                          <span className="mt-1 block text-sm text-gray-600">
+                            {courseTitleById.get(assignment.course_id)}
+                            {assignment.due_at && ` · ${formatDueDate(assignment.due_at)}`}
+                          </span>
+                        </span>
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                            due.tone === "red"
+                              ? "bg-red-100 text-red-800"
+                              : due.tone === "amber"
+                                ? "bg-amber-100 text-amber-900"
+                                : "bg-white text-usted-burgundy"
+                          }`}
+                        >
+                          {due.label}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {revisionLessons.length > 0 && (
             <section

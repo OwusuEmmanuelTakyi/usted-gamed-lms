@@ -178,18 +178,20 @@ export function StatusPill({
   tone,
   children,
 }: {
-  tone: "green" | "stone" | "amber";
+  tone: "green" | "stone" | "amber" | "red";
   children: ReactNode;
 }) {
   const tones = {
     green: "bg-emerald-50 text-emerald-800 ring-emerald-200",
     stone: "bg-stone-100 text-stone-700 ring-stone-200",
     amber: "bg-amber-50 text-amber-900 ring-amber-200",
+    red: "bg-red-50 text-red-800 ring-red-200",
   } as const;
   const dots = {
     green: "bg-emerald-500",
     stone: "bg-stone-400",
     amber: "bg-amber-500",
+    red: "bg-red-500",
   } as const;
 
   return (
