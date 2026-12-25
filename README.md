@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# USTED LearnAI
 
-## Getting Started
+A gamified learning platform for the Akenten Appiah-Menka University of Skills Training and Entrepreneurial Development (USTED). Lecturers build courses with lessons, quizzes and assignments. Students learn at their own pace, earn XP, levels, streaks and badges, ask an AI tutor about each lesson, message their lecturers and earn certificates. Admins manage accounts, enrolments and courses.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and Supabase (Postgres, Auth, Realtime, Storage), with Google Gemini for the AI features.
+
+## Documentation
+
+| Guide | What it covers |
+| --- | --- |
+| [User guide](docs/user-guide.md) | What students, lecturers and admins can do, screen by screen |
+| [Setup and deployment](docs/setup-and-deployment.md) | Running it locally, environment variables, the database, deploying |
+| [Architecture](docs/architecture.md) | How the code is organised, how pages load data, auth, realtime, AI |
+| [Database](docs/database.md) | Every table, function and access rule, and the migration history |
+| [Troubleshooting](docs/troubleshooting.md) | Errors seen so far and how to fix them |
+
+## Quick start
+
+You need Node.js 20 or later and access to the project's Supabase project.
 
 ```bash
+npm install
+cp .env.example .env.local   # or create it by hand, see the setup guide
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The [setup guide](docs/setup-and-deployment.md) lists every environment variable and the database steps.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm run build` | Builds for production (also type-checks) |
+| `npm run start` | Serves the production build |
+| `npm run lint` | Runs ESLint |
 
-## Learn More
+## Important: the database is shared
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Supabase project also hosts a second, unrelated app that has its own `conversations`, `messages`, `notifications` and other tables. Every LMS object added since December 2026 is prefixed `course_` to avoid clashes. Never change or drop tables you don't recognise. See [Database](docs/database.md#the-shared-project).
